@@ -1,0 +1,10 @@
+# Windows が勝手に作るファイル
+Thumbs.db
+desktop.ini
+
+# Vercel の設定とパスワード類（GitHub にはあげない）
+.vercel
+.env*
+
+# 部品置き場
+node_modules/

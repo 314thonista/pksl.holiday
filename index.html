@@ -1,0 +1,1618 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スコア記録</title>
+<!-- ★ 名前・画像・色・点数は、ぜんぶ settings.js で変えます（このファイルは、さわらなくて大丈夫） -->
+<script src="settings.js"></script>
+<link rel="icon" id="favicon" href="icon.png">
+<!-- ホーム画面のアイコン（透明だと iPhone で黒く塗られるので、背景を塗った画像にする） -->
+<link rel="apple-touch-icon" id="touchIcon" href="icon.png">
+<!-- ホーム画面に追加したときのアイコンの下の名前（settings.js の homeName が入る） -->
+<meta name="apple-mobile-web-app-title" id="homeName" content="">
+<!-- 文字は M PLUS 1p（Bold 700・Heavy 800） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@700;800&display=swap">
+<!-- 「イベントおつかれさまでした！」だけに使う、丸い筆文字のフォント -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Potta+One&display=swap">
+<script>
+/* settings.js の名前・アイコン・色を、画面が出る前に反映する（色がちらつかないように） */
+(function(){
+  if(typeof SETTINGS === "undefined") return;   // settings.js が読めないときは、下の本体でお知らせを出す
+  const S = SETTINGS;
+  if(S.pageTitle) document.title = S.pageTitle;
+  if(S.images && S.images.icon){
+    document.getElementById("favicon").href = S.images.icon;
+    document.getElementById("touchIcon").href = S.images.icon;
+  }
+  if(S.homeName) document.getElementById("homeName").content = S.homeName;
+  // settings.js の色の名前 → CSS の色の名前
+  const NAMES = { accent:"--accent", ribbon:"--ribbon", page:"--bg", soft:"--soft",
+    skyTop:"--sky-top", skyMiddle:"--sky-mid", skyBottom:"--sky-bottom",
+    glow:"--glow", gold:"--gold", band:"--band" };
+  const c = S.colors || {};
+  Object.keys(NAMES).forEach(k => { if(c[k]) document.documentElement.style.setProperty(NAMES[k], c[k]); });
+})();
+</script>
+<style>
+:root{
+  --line:#d3e0ec;
+  --fg:#1d2433;
+  --sub:#5a6878;
+  --plus:#0a6b3d;    /* 加点の緑（意味のある色なので変えない） */
+  --minus:#b3261e;   /* 減点の赤（意味のある色なので変えない） */
+  /* ↓ ここから下の色は settings.js の colors で上書きされる（ここは予備の値） */
+  --bg:#f7fbff;
+  --accent:#1f4e79;
+  --ribbon:#c8102e;
+  --soft:#eaf3fb;
+  --sky-top:#0b1d3a;
+  --sky-mid:#1b3a66;
+  --sky-bottom:#2f6496;
+  --glow:#9fd8ff;
+  --gold:#ffd166;
+  --band:#1f4e79;
+  --scope:var(--accent);
+}
+*{box-sizing:border-box}
+/* hidden を付けたものは必ず消す（display を指定した要素でも消えるように） */
+[hidden]{display:none !important}
+/* 文字は M PLUS 1p の Heavy(800) を親から受け継がせる。小さい文字だけ下で Bold(700) に落とす */
+html,body{font-family:"M PLUS 1p",system-ui,-apple-system,"Hiragino Sans",sans-serif;font-weight:800}
+h1,h2,h3,b,strong,summary,label{font-weight:inherit}
+button,input,textarea{font-family:inherit;font-weight:inherit;color:inherit}
+body{
+  max-width:720px;margin:0 auto;padding:0 10px 60px;
+  color:var(--fg);background:var(--bg);line-height:1.6;
+}
+
+/* 背景に降る雪（白い枠の下にかくれるよう、いちばん奥に置く） */
+.snow{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.9;
+  background-image:
+    radial-gradient(4px 4px at 12% 18%,#c9def0 50%,transparent 51%),
+    radial-gradient(3px 3px at 55% 40%,#c9def0 50%,transparent 51%),
+    radial-gradient(5px 5px at 82% 75%,#d5e6f4 50%,transparent 51%),
+    radial-gradient(2.5px 2.5px at 30% 65%,#c9def0 50%,transparent 51%),
+    radial-gradient(3px 3px at 70% 10%,#d5e6f4 50%,transparent 51%),
+    radial-gradient(2px 2px at 92% 35%,#c9def0 50%,transparent 51%);
+  background-size:300px 300px,300px 300px,300px 300px,200px 200px,200px 200px,200px 200px;
+  animation:pageSnow 18s linear infinite}
+@keyframes pageSnow{to{background-position:0 300px,0 300px,0 300px,0 400px,0 400px,0 400px}}
+
+/* タイトル（冬の夜空に雪が降る） */
+.hero{
+  position:relative;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:4px;
+  margin:0 -10px 6px;padding:16px 10px 22px;
+  background:
+    radial-gradient(circle at 50% 118%,rgba(255,255,255,.28) 0%,transparent 55%),
+    linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 55%,var(--sky-bottom) 100%);
+  overflow:hidden;
+}
+/* 雪（白い点をいくつも重ねて、上から下へゆっくり動かす） */
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:
+    radial-gradient(3px 3px at 12% 18%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 28% 62%,#fff 50%,transparent 51%),
+    radial-gradient(2.5px 2.5px at 44% 10%,#e6f4ff 50%,transparent 51%),
+    radial-gradient(2px 2px at 61% 40%,#fff 50%,transparent 51%),
+    radial-gradient(3.5px 3.5px at 78% 14%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 90% 66%,#e6f4ff 50%,transparent 51%),
+    radial-gradient(2px 2px at 6% 80%,#fff 50%,transparent 51%),
+    radial-gradient(3px 3px at 70% 88%,#fff 50%,transparent 51%);
+  background-size:100% 140px;
+  animation:heroSnow 7s linear infinite;
+}
+@keyframes heroSnow{to{background-position:0 140px}}
+.hero.no-snow::before{display:none}
+/* 下のふち：雪が積もったような丸い波形で切り抜く */
+.hero::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:12px;pointer-events:none;
+  background:radial-gradient(circle at 50% 100%,var(--bg) 8px,transparent 8.5px) 0 0/22px 12px repeat-x;
+}
+.hero img{position:relative;z-index:1;height:92px;width:auto;flex:none;
+  filter:drop-shadow(0 0 8px rgba(255,255,255,.45))}
+.hero .l{transform:rotate(-6deg);animation:float 3.2s ease-in-out infinite}
+.hero .r{animation:float 3.2s ease-in-out -1.6s infinite}
+
+.hero-title{position:relative;z-index:1;text-align:center;min-width:0;padding-bottom:2px}
+.hero-title .game{font-size:.75em;font-weight:700;letter-spacing:.3em;color:#cfe6ff}
+.hero-title h1{
+  margin:2px 0 6px;font-size:1.8em;line-height:1.05;letter-spacing:.02em;
+  /* 文字の中を白→氷の水色のグラデーションで塗り、ふちを光らせる */
+  background:linear-gradient(180deg,#fff 0%,#eef8ff 45%,var(--glow) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 var(--sky-top)) drop-shadow(0 0 8px var(--glow));
+}
+.hero-title h1 span{display:block}
+.hero-title .ribbon{
+  display:inline-block;padding:1px 12px;border-radius:999px;
+  background:var(--ribbon);color:#fff;font-size:.8em;letter-spacing:.08em;
+  box-shadow:0 0 0 2px rgba(255,255,255,.35);
+}
+
+/* 雪あかりのような光の玉 */
+.wisp{position:absolute;z-index:0;width:7px;height:7px;border-radius:50%;
+  background:#fff;box-shadow:0 0 10px 3px var(--glow);
+  animation:wisp 5s ease-in-out infinite}
+.wisp.a{left:30%;top:22%}
+.wisp.b{left:68%;top:52%;width:5px;height:5px;animation-delay:-2s}
+.wisp.c{left:22%;top:70%;width:4px;height:4px;animation-delay:-3.5s}
+
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes wisp{0%,100%{translate:0 0;opacity:.9}50%{translate:4px -8px;opacity:.4}}
+@media (prefers-reduced-motion:reduce){.hero img,.hero::before,.wisp,.snow{animation:none}}
+
+/* ベストスコア（画面上部に固定） */
+.best{
+  position:sticky;top:0;z-index:10;
+  display:flex;align-items:center;gap:10px;
+  background:var(--accent);color:#fff;
+  margin:0 -10px 12px;padding:8px 14px;
+  box-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+.best img{height:40px;width:auto}
+.best .ttl{font-size:.8em;font-weight:700;opacity:.85}
+.best .val{font-size:1.3em}
+
+/* DAY */
+details.day{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--soft)}
+details.day>summary{
+  padding:10px 12px;cursor:pointer;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;
+}
+details.day>summary::-webkit-details-marker{display:none}
+details.day>summary::before{content:"▶";font-size:.8em;margin-right:6px;color:var(--sub)}
+details.day[open]>summary::before{content:"▼"}
+.daybest{font-size:.85em;color:var(--sub)}
+
+/* リサーチ枠 */
+.slot{border-top:1px solid var(--line);padding:12px;background:#fff}
+.slot:first-of-type{border-top:none}
+.slot-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.slot-no{color:var(--accent)}
+.slot-score{font-size:1.15em;white-space:nowrap}
+.slot-score.p{color:var(--plus)}
+.slot-score.m{color:var(--minus)}
+.label-input{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;font-size:1em}
+
+/* 追加したポケモンの一覧 */
+.mon{display:flex;align-items:center;gap:6px;margin:6px 0;padding:4px 4px 4px 10px;
+  border:1px solid var(--line);border-radius:8px;background:#fff}
+.mon .name{flex:1;min-width:0}
+.mon .shiny{font-size:.85em;font-weight:700;padding:4px 10px;color:var(--sub)}
+.mon .shiny.on{background:#fff3c4;border-color:#e0a800;color:#7a5a00;font-weight:800}
+.mon .del{border:none;background:none;font-size:1.1em;cursor:pointer;padding:2px 8px;color:var(--sub)}
+.count{font-size:.85em;color:var(--sub);margin-left:6px}
+
+/* ポケモンのボタン（タップで1体追加） */
+.palette{margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+.palette .gname{font-size:.8em;font-weight:700;color:var(--sub);margin:8px 0 4px}
+.palette .gname:first-child{margin-top:0}
+.palette .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.palette .grid button{padding:6px 2px;line-height:1.3;font-size:.9em}
+.palette .grid button small{display:block;font-size:.85em;font-weight:700}
+.palette .grid .p{background:#e8f5ee;border-color:#b9dfc9;color:var(--plus)}
+.palette .grid .m{background:#fdecea;border-color:#f1c2bd;color:var(--minus)}
+.palette .grid .z{color:var(--sub)}
+.palette .close{display:block;margin:10px auto 0}
+
+button{font-size:.95em;padding:7px 12px;border:1px solid var(--line);
+  border-radius:6px;background:#fff;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+
+/* スコアの提出（名前の欄と、各リサーチの提出ボタン） */
+.player{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.player label{display:block;font-size:.9em;color:var(--accent);margin-bottom:4px}
+.player input{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;font-size:1em}
+.player.missing{border-color:var(--minus);background:#fdecea}
+.submit-row{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.submit-row .submit{width:100%;padding:10px;border:none;border-radius:8px;
+  background:var(--ribbon);color:#fff;font-size:1em}
+.submit-row .note{font-size:.8em;font-weight:700;color:var(--sub);margin-top:4px}
+
+/* 内訳 */
+.detail{font-size:.85em;color:var(--sub);margin-top:8px;
+  background:#f3f7fb;border-radius:6px;padding:8px;white-space:pre-wrap}
+.detail .scoped{color:var(--scope)}
+.detail .zeroed{text-decoration:line-through;opacity:.6}
+.detail .karakara{color:var(--minus)}
+
+/* スコープ */
+.scope-box{margin-top:8px;font-size:.95em}
+.scope-note{font-size:.85em;font-weight:700;color:var(--sub);margin-left:4px}
+
+/* 写真 */
+.photo{max-width:100%;border-radius:8px;margin-top:8px;display:block}
+.result{margin-top:10px;padding:10px;border:2px solid var(--scope);border-radius:10px;background:var(--soft)}
+.result img{max-width:100%;border-radius:6px;display:block;-webkit-touch-callout:default}
+.result .share{background:var(--accent);color:#fff;border-color:var(--accent)}
+.result .note{font-size:.8em;font-weight:700;color:var(--sub);margin-top:6px}
+.result a{font-size:.85em;color:var(--sub)}
+.post-text{width:100%;min-height:90px;margin-top:8px;padding:8px;
+  border:1px solid var(--line);border-radius:6px;font-size:.9em}
+/* 使い方（タップで開く） */
+details.guide{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;background:var(--soft)}
+details.guide>summary{padding:10px 12px;color:var(--accent);cursor:pointer;list-style:none}
+details.guide>summary::-webkit-details-marker{display:none}
+details.guide>summary::before{content:"▶";font-size:.8em;margin-right:6px;color:var(--sub)}
+details.guide[open]>summary::before{content:"▼"}
+.guide-body{padding:0 14px 12px;font-size:.92em;background:#fff;border-radius:0 0 10px 10px}
+.guide-body b{color:var(--accent)}
+.guide-body h3{font-size:1em;color:var(--accent);margin:0;padding:14px 0 4px;border-top:1px solid var(--line)}
+.guide-body h3:first-child{border-top:none}
+.guide-body .toggle-tip{margin:0;padding:10px 0 4px;color:var(--sub);font-size:.95em}
+.guide-body ol,.guide-body ul{margin:4px 0;padding-left:1.4em}
+.guide-body li{margin:3px 0}
+.guide-body p{margin:6px 0}
+.guide-body .caution{padding:8px 10px;border-radius:8px;background:#fff8e1;border:1px solid #e0a800;font-size:.95em}
+.hint{font-size:.8em;font-weight:700;color:var(--sub);margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+
+/* X などのアプリ内ブラウザで開いたときの案内 */
+.inapp{margin:10px 0 0;padding:10px 12px;border:2px solid #e0a800;border-radius:10px;background:#fff8e1;font-size:.9em}
+.inapp b{display:block;margin-bottom:4px}
+.inapp .open{display:block;margin:8px 0 6px;padding:9px 14px;border:none;border-radius:6px;
+  background:var(--accent);color:#fff;font-size:1em}
+.inapp .how{margin-top:8px}
+.inapp .in{display:inline;margin:0}
+.inapp .steps{margin:2px 0;padding-left:1.4em}
+.inapp .url{width:100%;margin:0 0 6px;padding:6px;border:1px solid var(--line);border-radius:6px;font-size:.9em}
+.inapp .small{font-size:.85em;font-weight:700;color:var(--sub)}
+
+/* コピーした画像の貼り付け */
+.paste-zone{margin-top:6px;padding:10px;border:2px dashed var(--scope);border-radius:8px;
+  text-align:center;font-size:.85em;color:var(--scope);background:var(--soft)}
+
+/* 色違いおめでとう（色違いをオンにしたときに数秒だけ出る） */
+/* 絵の下に、ゲームのセリフ枠のような黒い枠を出す */
+.congrats{
+  position:fixed;left:50%;bottom:20px;z-index:30;
+  width:min(360px,calc(100% - 24px));translate:-50% 0;
+  cursor:pointer;
+  animation:pop .45s cubic-bezier(.2,1.6,.4,1) both;
+}
+.congrats.out{animation:fadeout .4s ease forwards}
+.congrats .pic{position:relative;width:160px;margin:0 auto -14px}
+.congrats img{display:block;width:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.congrats .sp{position:absolute;color:#ffc93c;font-size:1.4em;text-shadow:0 0 4px #fff;
+  animation:sparkle 1.2s ease-in-out infinite}
+.congrats .sp.a{left:-14px;top:30px}
+.congrats .sp.b{right:-10px;top:4px;animation-delay:-.4s}
+.congrats .sp.c{right:-18px;top:70px;font-size:1em;animation-delay:-.8s}
+.talk{
+  position:relative;
+  padding:14px 18px 16px 22px;border-radius:10px;
+  background:rgba(22,22,30,.93);border:1.5px solid rgba(255,255,255,.18);
+  box-shadow:0 6px 18px rgba(0,0,0,.35);
+  color:#fff;font-weight:700;
+  font-size:min(16px,4.3vw);line-height:1.8;letter-spacing:.04em;
+  text-align:left;white-space:nowrap;
+}
+/* 左上・左下の黄色いかぎ */
+.talk::before,.talk::after{content:"";position:absolute;left:-2px;width:12px;height:12px;border:0 solid #f5c400}
+.talk::before{top:-2px;border-top-width:3px;border-left-width:3px;border-top-left-radius:10px}
+.talk::after{bottom:-2px;border-bottom-width:3px;border-left-width:3px;border-bottom-left-radius:10px}
+.talk .next{position:absolute;right:12px;bottom:6px;font-size:.7em;animation:blink 1s steps(1) infinite}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeout{to{opacity:0;transform:translateY(12px)}}
+@keyframes sparkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+@keyframes blink{50%{opacity:0}}
+
+/* 0点になるポケモンが出たとき：画面いっぱいに絵を出して、順番に切り替える */
+.karakara-show{
+  position:fixed;inset:0;z-index:40;
+  display:flex;align-items:center;justify-content:center;padding:12px;
+  background:rgba(0,0,0,.7);cursor:pointer;
+  animation:kkIn .25s ease-out both;
+}
+.karakara-show[hidden]{display:none}
+.karakara-show.out{animation:fadeout .3s ease forwards}
+.karakara-show img{width:100%;max-width:720px;border-radius:12px;
+  box-shadow:0 8px 30px rgba(0,0,0,.5)}
+@keyframes kkIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+
+/* いつも画面の真ん中あたりを、ふよふよただよう絵。押すとスッと消える（次に開いたときにまた出る） */
+.float-gastly{position:fixed;left:50%;top:55%;width:84px;margin:-40px 0 0 -42px;z-index:5;
+  cursor:pointer;opacity:.9;animation:drift 22s ease-in-out infinite;
+  transition:opacity .7s ease, scale .7s ease, filter .7s ease}
+.float-gastly[hidden]{display:none}
+.float-gastly.vanish{opacity:0;scale:1.4;filter:blur(6px);pointer-events:none}
+.float-gastly img{display:block;width:100%;animation:bob 2.8s ease-in-out infinite}
+@keyframes drift{
+  0%,100%{translate:0 0}
+  20%{translate:max(-26vw,-150px) -14vh}
+  40%{translate:min(24vw,150px) -6vh}
+  60%{translate:min(28vw,170px) 12vh}
+  80%{translate:max(-24vw,-150px) 10vh}
+}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+
+/* 決まった組み合わせがそろったときの「コンボ～！」 */
+.combo-show{position:fixed;inset:0;z-index:35;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px;
+  background:rgba(8,20,40,.78);animation:kkIn .25s ease-out both}
+.combo-show[hidden]{display:none}
+.combo-show.out{animation:fadeout .3s ease forwards}
+.combo-show img{max-height:62vh;max-width:90%;animation:comboIn .6s cubic-bezier(.2,1.5,.4,1) both}
+.combo-text{font-size:clamp(44px,13vw,80px);
+  color:var(--gold);-webkit-text-stroke:3px var(--ribbon);paint-order:stroke fill;letter-spacing:.04em;
+  text-shadow:0 0 18px var(--glow),0 4px 0 var(--ribbon);
+  animation:comboText .5s cubic-bezier(.2,1.8,.4,1) both, wobble 1s ease-in-out .5s infinite}
+@keyframes comboIn{from{opacity:0;transform:translateY(-60px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes comboText{from{opacity:0;transform:scale(2.2) rotate(-12deg)}to{opacity:1;transform:rotate(-6deg)}}
+@keyframes wobble{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(-2deg) scale(1.06)}}
+
+/* 最終日に初めて入力したときの「イベントおつかれさまでした！」（タップするまで出しておく） */
+.otsukare{position:fixed;inset:0;z-index:45;cursor:pointer;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;
+  background:
+    radial-gradient(circle at 50% 110%,rgba(255,255,255,.3) 0%,transparent 60%),
+    linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 55%,var(--sky-bottom) 100%);
+  animation:kkIn .4s ease-out both}
+/* 文字と絵を同じ幅の箱に入れる（絵が縦に収まるよう、画面の高さでも幅を制限する） */
+.otsukare .stage{position:relative;width:min(100%,560px,72vh);container-type:inline-size}
+.otsukare[hidden]{display:none}
+.otsukare.out{animation:fadeout .4s ease forwards}
+/* 雪 */
+.otsukare::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:
+    radial-gradient(3px 3px at 10% 12%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 30% 56%,#e6f4ff 50%,transparent 51%),
+    radial-gradient(3.5px 3.5px at 72% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2.5px 2.5px at 90% 70%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 6% 40%,#e6f4ff 50%,transparent 51%),
+    radial-gradient(3px 3px at 52% 88%,#fff 50%,transparent 51%);
+  background-size:100% 180px;
+  animation:otsukareSnow 8s linear infinite}
+@keyframes otsukareSnow{to{background-position:0 180px}}
+/* 文字はクリスマスカード風：丸い筆文字（Potta One）、白に赤いふち、1文字ずつゆらす。
+   「おつかれさまでした！」の幅は、表示するときに絵の幅にぴったり合わせる */
+.otsukare .ttl{position:relative;text-align:center;font-family:"Potta One","M PLUS 1p",sans-serif;font-weight:400;
+  font-size:calc(100cqw / 10);line-height:1.2;white-space:nowrap;margin-bottom:8px;
+  color:#fff;-webkit-text-stroke:.17em var(--ribbon);paint-order:stroke fill;
+  text-shadow:0 .09em 0 var(--sky-top),0 0 .4em var(--glow);
+  animation:ttlIn .6s cubic-bezier(.2,1.6,.4,1) .2s both}
+@keyframes ttlIn{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:none}}
+.otsukare .ttl small{display:block;font-size:.5em;color:var(--gold);letter-spacing:.1em;-webkit-text-stroke-width:.2em;-webkit-text-stroke-color:var(--sky-top)}
+.otsukare .ttl .deco{-webkit-text-stroke:0;text-shadow:none;letter-spacing:0}
+.otsukare .ttl .big{display:inline-block}
+.otsukare .ttl .c{display:inline-block}
+.otsukare .ttl .c:nth-child(odd){transform:rotate(-7deg) translateY(.06em)}
+.otsukare .ttl .c:nth-child(even){transform:rotate(6deg) translateY(-.09em)}
+.otsukare .ttl .c:nth-child(3n){transform:rotate(-2deg) translateY(.12em)}
+.otsukare img{position:relative;display:block;width:100%;
+  animation:comboIn .8s cubic-bezier(.2,1.4,.4,1) .4s both}
+.otsukare .sub{position:relative;color:#cfe6ff;font-size:.85em}
+/* settings.js がまちがっているときのお知らせ */
+.settings-error{margin:20px 0;padding:14px;border:2px solid var(--minus);border-radius:10px;background:#fdecea;color:var(--minus);line-height:1.8}
+@media (prefers-reduced-motion:reduce){
+  .congrats,.congrats .sp,.talk .next,.karakara-show,
+  .float-gastly,.float-gastly img,.combo-show,.combo-show img,.combo-text,
+  .otsukare,.otsukare::before,.otsukare .ttl,.otsukare img{animation:none}
+  .combo-text{transform:rotate(-6deg)}
+}
+</style>
+
+</head>
+<body>
+
+<!-- 背景に降る雪（settings.js の snow で止められる） -->
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<!-- 題字。名前と画像は settings.js から入る -->
+<header class="hero">
+  <span class="wisp a"></span><span class="wisp b"></span><span class="wisp c"></span>
+  <img class="l" id="heroLeft" alt="">
+  <div class="hero-title">
+    <div class="game" id="gameName"></div>
+    <h1><span id="titleLine1"></span><span id="titleLine2"></span></h1>
+    <div class="ribbon" id="subtitle"></div>
+  </div>
+  <img class="r" id="heroRight" alt="">
+</header>
+
+<div class="inapp" id="inapp" hidden>
+  <b>📱 X（ツイッター）などのアプリの中で開いています</b>
+  この画面で入れた記録は、<span class="browser">Safari や Chrome</span> とは別の場所に保存されるため、あとで見られなくなったり消えてしまったりすることがあります。<br>
+  <b><span class="browser">Safari や Chrome</span> で開き直して、ホーム画面に追加して使うのが安全です。</b>
+  <b class="how">開き直す方法</b>
+  <ol class="steps">
+    <li>下のボタンで、このページのURLをコピーする</li>
+    <li><span class="browser">Safari や Chrome</span> を開く</li>
+    <li>上のアドレス欄を押して「<b class="in">ペースト</b>」→ 開く</li>
+    <li>開いたら「📖 使い方・ホーム画面に追加」の手順で、ホーム画面に追加する</li>
+  </ol>
+  <button class="open" id="copyUrl" type="button">🔗 このページのURLをコピー</button>
+  <input class="url" id="pageUrl" readonly hidden>
+  <span class="small">X の画面の「…」や共有ボタンに「ブラウザで開く」などがあれば、そちらからでも開けます。</span>
+</div>
+
+<div class="best">
+  <img id="bestImg" alt="">
+  <div>
+    <div class="ttl">★ ベストスコア</div>
+    <div class="val" id="bestVal">まだ記録がありません</div>
+  </div>
+</div>
+
+<!-- スコアの提出に使う名前（1回入れれば覚えておく） -->
+<div class="player">
+  <label for="playerName">👤 あなたの X のID（スコアの提出に使います）</label>
+  <input id="playerName" placeholder="@holiday_master" autocomplete="off" autocapitalize="off" spellcheck="false">
+</div>
+
+<!-- 使い方（ふだんは閉じておき、タップで開く） -->
+<details class="guide">
+  <summary>📖 使い方・ホーム画面に追加</summary>
+  <div class="guide-body">
+
+    <p class="toggle-tip">上の「<b>📖 使い方・ホーム画面に追加</b>」のバーを押すと、この説明を閉じられます。もう一度押すと開きます。<br>DAY1〜DAY7 も同じで、DAY のバーを押すと開いたり閉じたりできます。</p>
+
+    <h3>📝 記録のしかた</h3>
+    <ol>
+      <li>その日の <b>DAY</b> をタップして開く（前回の続きの日は最初から開いています）</li>
+      <li>リサーチの「<b>＋ポケモンを追加</b>」を押す → ポケモンのボタンが並びます</li>
+      <li>出たポケモンのボタンを押す。<b>2体なら2回</b>押します（緑＝加点、赤＝減点）</li>
+      <li>色違いがいたら、その行の「<b>★色違い</b>」を押す（点数が2倍）</li>
+      <li class="scope-only"><span class="scope-name"></span>を使ったら「<b>🔍 <span class="scope-name"></span>を使う</b>」にチェック。イベント中<b>1回だけ</b>です</li>
+    </ol>
+    <p>点数と内訳は自動で計算されます。いちばん高い点数は、画面上の「★ ベストスコア」にいつも出ています。まちがえたポケモンは「✕」で消せます。</p>
+
+    <h3>📤 X に投稿するとき</h3>
+    <ol>
+      <li>「<b>ファイルを選択</b>」でリサーチのスクショを選ぶ</li>
+      <li>「<b>📷 投稿用画像を作る</b>」→ スクショの下に点数が付いた画像ができます</li>
+      <li>「<b>📤 保存・共有する</b>」→ 出てきたアプリの中から「<b>X</b>」を選ぶ</li>
+      <li>X の投稿欄に、画像と投稿文（<span class="hashtag"></span>・点数・ポケモン）が入るので、そのまま投稿</li>
+    </ol>
+    <p>投稿文が入っていなかったときは、投稿欄を長押しして「<b>ペースト</b>」を押してください（「保存・共有する」を押したときにコピーされています）。画像だけ取っておきたいときは、X の代わりに「<b>画像を保存</b>」を選ぶと写真アプリに入ります。</p>
+
+    <h3>🏆 スコアを提出する（X に投稿したあと）</h3>
+    <ol>
+      <li>いちばん上の「<b>👤 あなたの X のID</b>」に、自分のID（@から始まる名前）を入れる。<b>最初の1回だけ</b>でOKです</li>
+      <li>X で、さっきの<b>自分の投稿のリンクをコピー</b>する（投稿の下の共有ボタン →「<b>リンクをコピー</b>」）</li>
+      <li>このページに戻って、そのリサーチの「<b>🏆 スコアを提出</b>」を押す → 提出フォームが開きます。名前・DAY・点数・ポケモンは<b>入力済み</b>です</li>
+      <li>フォームの「<b>X の投稿のURL</b>」の欄を長押しして「<b>ペースト</b>」→「<b>送信</b>」</li>
+    </ol>
+    <p>リサーチごとに提出してください。いちばん高い点数は、主催者の表で自動で出ます。まちがえて出したときは、正しい内容でもう一度提出すれば大丈夫です。</p>
+
+    <h3>📱 ホーム画面に追加（アプリのように使う）</h3>
+    <p><b>iPhone（Safari）</b></p>
+    <ol>
+      <li>Safari でこのページを開く（X の中で開いている場合は、先に開き直す）</li>
+      <li>画面下の <b>共有ボタン</b>（四角から上向きの矢印）を押す</li>
+      <li>メニューを下へ動かして「<b>ホーム画面に追加</b>」を押す</li>
+      <li>右上の「<b>追加</b>」を押す → ホーム画面にアイコンが出ます</li>
+    </ol>
+    <p><b>iPhone（Chrome）</b></p>
+    <ol>
+      <li>Chrome でこのページを開く</li>
+      <li>アドレス欄の右の <b>共有ボタン</b>（四角から上向きの矢印）を押す</li>
+      <li>「<b>ホーム画面に追加</b>」→「<b>追加</b>」</li>
+    </ol>
+    <p><b>Android（Chrome）</b></p>
+    <ol>
+      <li>Chrome でこのページを開く</li>
+      <li>右上の「<b>︙</b>」を押す</li>
+      <li>「<b>ホーム画面に追加</b>」を押して「<b>追加</b>」</li>
+    </ol>
+    <p class="caution">⚠ iPhone では、ホーム画面のアイコンから開くと、<b>Safari や Chrome で入れた記録が出ないことがあります</b>（記録の保存場所が別になるため）。ホーム画面に追加したら、そのあとは<b>アイコンから使う</b>のがおすすめです。追加するときに「Webアプリとして開く」が出たらオフにすると、ブラウザと同じ記録を使えます。</p>
+
+    <h3>⚠ 注意</h3>
+    <ul>
+      <li>記録は<b>この端末のこのブラウザの中だけ</b>に保存されます。他の端末やブラウザでは見られません</li>
+      <li>ブラウザの「履歴とWebサイトデータを消去」をすると、記録も消えます</li>
+      <li>X などのアプリの中で開くと、記録が消えることがあります。Safari や Chrome で開いて、ホーム画面に追加して使ってください</li>
+      <li>写真は保存されません。ページを開き直したら、もう一度選んでください</li>
+    </ul>
+  </div>
+</details>
+
+<div id="days"></div>
+
+<!-- 色違いおめでとう。絵は settings.js の shiny.image（なければ文字だけ出る） -->
+<div class="congrats" id="congrats" hidden>
+  <div class="pic">
+    <img id="congratsImg" alt="" onerror="this.remove()">
+    <span class="sp a">★</span><span class="sp b">✦</span><span class="sp c">★</span>
+  </div>
+  <div class="talk"><span id="congratsText"></span><span class="next">▼</span></div>
+</div>
+
+<!-- いつも画面をただよう絵（settings.js の float.image） -->
+<div class="float-gastly" id="floatGastly" aria-hidden="true"><img id="floatImg" alt=""></div>
+
+<!-- 決まった組み合わせがそろったときのコンボ（settings.js の combo） -->
+<div class="combo-show" id="comboShow" hidden>
+  <div class="combo-text" id="comboText"></div>
+  <img id="comboImg" alt="">
+</div>
+
+<!-- 最終日に初めて入力したときの「イベントおつかれさまでした！」（settings.js の finale） -->
+<div class="otsukare" id="otsukare" hidden>
+  <div class="stage">
+    <div class="ttl"><small id="finaleSmall"></small><span class="big" id="finaleBig"></span></div>
+    <img id="finaleImg" alt="">
+  </div>
+  <div class="sub">タップでとじる</div>
+</div>
+
+<!-- 0点になるポケモンが出たときの絵（settings.js の zero.images を順番に切り替える） -->
+<div class="karakara-show" id="karakaraShow" hidden>
+  <img id="karakaraImg" alt="0点">
+</div>
+
+<p class="hint">
+<span class="scope-only"><span class="scope-name"></span>を使うと、<span class="scope-mark"></span> が付いたポケモンのうち一番点の高い1体が2倍になります。<br></span>
+記録はこの端末のブラウザ内にのみ保存されます。他の端末では見られません。<br>
+写真は保存されないため、ページを開き直すと消えます（投稿用画像を作るときだけ使います）。<br>
+<a href="organizer.html">📋 主催者の方へ：スコアの集計のしかた</a>
+</p>
+
+<script>
+"use strict";
+
+/* ============================================================
+   設定の読み込み
+   名前・画像・色・点数表は、すべて settings.js に書いてある。
+   ここでは、それを計算しやすい形に並べかえるだけ（ここは書きかえなくてよい）
+   ============================================================ */
+/* settings.js が読めない（書き方のまちがいなど）ときは、画面にお知らせを出して止める */
+if(typeof SETTINGS === "undefined"){
+  document.body.insertAdjacentHTML("afterbegin",
+    '<div class="settings-error">⚠ <b>settings.js の書き方に、まちがいがあるようです。</b><br>'
+    + '最後に書きかえたところを見直してください。よくあるまちがい：<br>'
+    + '・文字の前後の <b>"</b> が片方ない<br>・行の終わりの <b>,</b> （カンマ）が消えている<br>'
+    + '・全角の <b>”</b> や <b>，</b> を使っている</div>');
+  throw new Error("settings.js を読み込めませんでした");
+}
+/* 書き忘れた項目があっても動くように、空の値を補う */
+const S = Object.assign({
+  saveName:"holidaymasters", hashtag:"", scopeMark:"❄", useScope:true, scopeName:"シルフスコープ",
+  days:7, slotsPerDay:2, maxPokemon:10, snow:true,
+  images:{}, groups:[], bonus:[],
+  zero:{ name:"", images:[], seconds:0.8 },
+  shiny:{ image:"", text:"" },
+  combo:{ members:[], image:"", text:"" },
+  float:{ image:"" },
+  finale:{ image:"", small:"", big:"おつかれさまでした！" },
+  form:{ url:"", entries:{} }
+}, SETTINGS);
+
+/* 点数表（settings.js の groups から作る）
+   SCORE：1体の点数　GHOST：スコープの候補（scope: true のポケモン） */
+const SCORE = {};
+const GHOST = new Set();
+S.groups.forEach(g => (g.pokemon || []).forEach(p => {
+  SCORE[p.name] = Number(p.score) || 0;
+  if(p.scope) GHOST.add(p.name);
+}));
+
+/* 出現するとそのリサーチのスコアが0になる（使わないときは ""） */
+const KARAKARA = S.zero.name || "";
+
+/* 選択肢（グループ分け） */
+const GROUPS = S.groups.map(g => ({ name:g.name, list:(g.pokemon || []).map(p => p.name) }));
+if(KARAKARA) GROUPS.push({ name:"スコアが0になる", list:[KARAKARA] });
+
+/* 種族ボーナス／色違いでもスコープでも倍にしない */
+const FAMILIES = S.bonus.map(b => ({ members:b.members, bonus:Number(b.point) || 0 }));
+
+const DAYS = S.days;                                 // イベント期間
+const SLOTS_PER_DAY = Math.min(4, S.slotsPerDay);    // 1日のリサーチの数（①〜④まで）
+const MAX_MONS = S.maxPokemon;                       // 1リサーチあたりの上限
+// 同じ場所（同じ github.io や vercel.app）に置いたほかのツールと記録が混ざらないよう、保存名を分ける
+const STORAGE_KEY = S.saveName + "_v1";
+const SLOT_MARK = ["①","②","③","④"];
+
+/* settings.js の名前・画像を、画面の文字や絵に入れる */
+function applySettings(){
+  const setText = (id, text) => { document.getElementById(id).textContent = text || ""; };
+  // 画像。ファイル名が空なら、その絵は出さない
+  const setImg = (id, src) => {
+    const el = document.getElementById(id);
+    if(src) el.src = src; else el.hidden = true;
+  };
+  setText("gameName", S.gameName);
+  setText("titleLine1", S.titleLine1);
+  setText("titleLine2", S.titleLine2);
+  setText("subtitle", S.subtitle);
+  document.getElementById("subtitle").hidden = !S.subtitle;
+  setImg("heroLeft", S.images.left);
+  setImg("heroRight", S.images.right);
+  setImg("bestImg", S.images.left);
+  setImg("congratsImg", S.shiny.image);
+  setImg("comboImg", S.combo.image);
+  setImg("finaleImg", S.finale.image);
+  if(KARAKARA_FRAMES.length) document.getElementById("karakaraImg").src = KARAKARA_FRAMES[0];
+  setText("comboText", S.combo.text);
+  // ただよう絵（なければ出さない）
+  if(S.float.image) document.getElementById("floatImg").src = S.float.image;
+  else document.getElementById("floatGastly").hidden = true;
+  // 雪
+  document.getElementById("snow").hidden = !S.snow;
+  if(!S.snow) document.querySelector(".hero").classList.add("no-snow");
+
+  // 最終日のお祝いの文字。大きい文字は1文字ずつ傾けるので、1文字ずつ箱に入れる。
+  // 小さい文字の絵文字（🎄など）は、ふちどりを付けない
+  const small = document.getElementById("finaleSmall");
+  small.innerHTML = "";
+  [...(S.finale.small || "")].forEach(ch => {
+    if(/\p{Extended_Pictographic}/u.test(ch)){
+      const d = document.createElement("span");
+      d.className = "deco";
+      d.textContent = ch;
+      small.appendChild(d);
+    }else{
+      small.append(ch);
+    }
+  });
+  const big = document.getElementById("finaleBig");
+  big.innerHTML = "";
+  [...(S.finale.big || "")].forEach(ch => {
+    const c = document.createElement("span");
+    c.className = "c";
+    c.textContent = ch;
+    big.appendChild(c);
+  });
+
+  // 使い方などの中の、ハッシュタグ・スコープの名前・印
+  document.querySelectorAll(".hashtag").forEach(el => { el.textContent = S.hashtag; });
+  document.querySelectorAll(".scope-name").forEach(el => { el.textContent = S.scopeName; });
+  document.querySelectorAll(".scope-mark").forEach(el => { el.textContent = S.scopeMark; });
+  document.querySelectorAll(".scope-only").forEach(el => { el.hidden = !S.useScope; });
+}
+
+/* ============================================================
+   状態
+   ============================================================ */
+function emptySlot(){ return { label:"", scope:false, mons:[] }; }
+
+function createState(){
+  return {
+    version:1,
+    days: Array.from({length:DAYS}, (_,i)=>({
+      day: i+1,
+      slots: Array.from({length:SLOTS_PER_DAY}, emptySlot)
+    }))
+  };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return createState();
+    const s = JSON.parse(raw);
+    if(!s || s.version !== 1 || !Array.isArray(s.days)) return createState();
+    // 形が壊れていても落ちないように埋め直す
+    const fresh = createState();
+    s.days.forEach((d,i)=>{
+      if(i >= DAYS || !d || !Array.isArray(d.slots)) return;
+      d.slots.forEach((sl,j)=>{
+        if(j >= SLOTS_PER_DAY || !sl) return;
+        fresh.days[i].slots[j] = {
+          label: typeof sl.label === "string" ? sl.label : "",
+          scope: sl.scope === true,
+          // 前の入力方式（プルダウン）で選ばずに残った空の行は捨てる
+          mons: Array.isArray(sl.mons)
+            ? sl.mons.slice(0, MAX_MONS)
+                .filter(m => m && typeof m.name === "string" && m.name)
+                .map(m => ({ name: m.name, shiny: !!m.shiny }))
+            : []
+        };
+      });
+    });
+    return fresh;
+  }catch(e){
+    return createState();
+  }
+}
+
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){
+    console.warn("保存に失敗しました", e);
+  }
+}
+
+const state = loadState();
+const photos = {};      // 写真は保存しない（この変数の中だけに持つ）
+const PASTE_MSG = "ここを長押しして「ペースト」を選んでください";
+const NO_IMAGE_MSG = "コピーされた画像が見つかりません。写真アプリで画像を開き、共有ボタン →「コピー」を押してから試してください。";
+
+/* 選んだ写真・貼り付けた画像を読み込む（保存はしない） */
+function loadPhoto(view, blob){
+  const r = new FileReader();
+  r.onload = ()=>{
+    photos[view.day + "-" + view.index] = r.result;
+    view.photoEl.src = r.result;
+    view.photoEl.hidden = false;
+    view.imgBtn.disabled = false;
+    clearResult(view);
+  };
+  r.readAsDataURL(blob);
+}
+
+/* X・LINE・Instagram などのアプリ内ブラウザか
+   iPhoneのアプリ内ブラウザはUAに "Safari/" が付かない（SafariやiPhone版Chromeには付く） */
+function isInAppBrowser(){
+  const ua = navigator.userAgent;
+  if(/Twitter|Line\/|Instagram|FBAN|FBAV/i.test(ua)) return true;
+  const ios = /iPhone|iPad|iPod/.test(ua);
+  return ios && !/Safari\//.test(ua);
+}
+const views  = [];      // 各リサーチ枠のDOM参照
+
+/* ============================================================
+   スコア計算（設計書 4.5）
+   ============================================================ */
+/* 系統のポケモンが何セットそろっているか（いちばん数の少ない形態の体数） */
+function familySets(slot, members){
+  return Math.min(...members.map(n => slot.mons.filter(m => m.name === n).length));
+}
+
+function calcSlot(slot){
+  const items = [];
+
+  // 1. 個体スコア（色違いは2倍）
+  slot.mons.forEach(m => {
+    if(!m.name || m.name === KARAKARA) return;
+    const base = SCORE[m.name] || 0;
+    const value = m.shiny ? base * 2 : base;
+    items.push({ text: m.name + (m.shiny ? "★" : ""), value, ghost: GHOST.has(m.name) });
+  });
+
+  // 2. 種族ボーナス（色違いでも倍にしない）
+  //    そろったセットの数だけ加算する。セット数は、いちばん数の少ない形態の体数
+  //    例：A×2＋B×2 → 2セット、A×2＋B×1 → 1セット
+  FAMILIES.forEach(f => {
+    const sets = familySets(slot, f.members);
+    for(let i = 0; i < sets; i++){
+      items.push({ text:"種族ボーナス(" + f.members.join("+") + ")", value:f.bonus });
+    }
+  });
+
+  // 3. スコープ：一番点の高いスコープ候補（scope: true）1体だけを2倍
+  //    （色違い2倍の後の点で比べるので、色違いなら4倍。同点なら先に登録した1体）
+  items.forEach(it => { it.final = it.value; });
+  if(slot.scope){
+    let top = null;
+    items.forEach(it => {
+      if(it.ghost && it.value > 0 && (top === null || it.value > top.value)) top = it;
+    });
+    if(top){
+      top.final = top.value * 2;
+      top.scoped = true;
+    }
+  }
+
+  // 4. 0点になるポケモン（settings.js の zero）が出たら、何があってもスコアは0
+  const karakara = slot.mons.some(m => m.name === KARAKARA);
+
+  // 5. 合計
+  const total = karakara ? 0 : items.reduce((sum, it) => sum + it.final, 0);
+  return { total, items, karakara };
+}
+
+/* ============================================================
+   画面の組み立て
+   ============================================================ */
+const daysEl = document.getElementById("days");
+
+/* ボタンに書く点数（0点になるポケモンは「0点に」） */
+function scoreNote(n){
+  if(n === KARAKARA) return "0点に";
+  const v = SCORE[n];
+  return v > 0 ? "+" + v : String(v);
+}
+
+/* ポケモンのボタン一覧。タップで1体追加する（同じポケモンは押した回数だけ増える） */
+function buildPalette(slot, view){
+  const pal = document.createElement("div");
+  pal.className = "palette";
+  pal.hidden = true;
+  view.palButtons = [];
+
+  GROUPS.forEach(g=>{
+    const gname = document.createElement("div");
+    gname.className = "gname";
+    gname.textContent = g.name;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+
+    g.list.forEach(n=>{
+      const b = document.createElement("button");
+      const v = SCORE[n];
+      b.className = n === KARAKARA || v === 0 ? "z" : v > 0 ? "p" : "m";
+      b.append(n + (GHOST.has(n) ? S.scopeMark : ""));
+      const small = document.createElement("small");
+      small.textContent = scoreNote(n);
+      b.appendChild(small);
+      b.onclick = ()=>{
+        if(slot.mons.length >= MAX_MONS) return;
+        const combosBefore = COMBO_LINE.length ? familySets(slot, COMBO_LINE) : 0;
+        const lastDayFirst = view.day === DAYS && day7IsEmpty();   // 最終日の最初の1体か
+        const mon = { name:n, shiny:false };
+        slot.mons.push(mon);
+        buildMonRow(slot, mon, view);
+        refresh();
+        if(n === KARAKARA) karakaraShock();   // スコア0になるので大きく知らせる
+        // コンボの組み合わせが新しく1セットそろったらコンボ
+        else if(COMBO_LINE.length && familySets(slot, COMBO_LINE) > combosBefore) comboShow();
+        // 最終日に初めて入力したら、イベントおつかれさま
+        // （0点の絵が出ているときは、それが終わってから出す）
+        if(lastDayFirst) setTimeout(otsukareShow, n === KARAKARA ? KARAKARA_STEP * KARAKARA_FRAMES.length * 2 : 0);
+      };
+      grid.appendChild(b);
+      view.palButtons.push(b);
+    });
+    pal.append(gname, grid);
+  });
+
+  const close = document.createElement("button");
+  close.className = "close";
+  close.textContent = "閉じる";
+  close.onclick = ()=>{ pal.hidden = true; view.addBtn.textContent = "＋ポケモンを追加"; };
+  pal.appendChild(close);
+  return pal;
+}
+
+/* 色違いのお祝い。ゲームのように1文字ずつ出して、約4秒で閉じる。タップでもすぐ閉じる */
+const CONGRATS_TEXT = S.shiny.text || "";
+let congratsTimer = null;
+let typeTimer = null;
+function celebrate(){
+  const box = document.getElementById("congrats");
+  const textEl = document.getElementById("congratsText");
+  // 続けて押されたときも、最初から出し直す
+  clearTimeout(congratsTimer);
+  clearInterval(typeTimer);
+  box.classList.remove("out");
+  box.hidden = true;
+  void box.offsetWidth;   // アニメーションをやり直させるためのおまじない
+  box.hidden = false;
+
+  // 1文字ずつ表示（「動きを減らす」設定の端末では一度に全部出す）
+  const show = n => {
+    textEl.innerHTML = "";
+    CONGRATS_TEXT.slice(0, n).split("\n").forEach((line, i)=>{
+      if(i) textEl.appendChild(document.createElement("br"));
+      textEl.append(line);
+    });
+  };
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){
+    show(CONGRATS_TEXT.length);
+  }else{
+    let n = 0;
+    show(0);
+    typeTimer = setInterval(()=>{
+      show(++n);
+      if(n >= CONGRATS_TEXT.length) clearInterval(typeTimer);
+    }, 45);
+  }
+
+  const close = ()=>{
+    clearInterval(typeTimer);
+    box.classList.add("out");
+    congratsTimer = setTimeout(()=>{ box.hidden = true; box.classList.remove("out"); }, 400);
+  };
+  box.onclick = ()=>{ clearTimeout(congratsTimer); close(); };
+  congratsTimer = setTimeout(close, 4000);
+}
+
+/* 0点になるポケモンが出たときの絵。settings.js の zero.images を順番に切り替えて、2周で閉じる。
+   最後は最後の1枚で終わる。タップでもすぐ閉じる */
+const KARAKARA_STEP = Math.round((S.zero.seconds || 0.8) * 1000);   // 1枚を見せる時間（ミリ秒）
+const KARAKARA_FRAMES = (S.zero.images || []).filter(x => x);
+// 切り替えのたびに読み込み待ちでちらつかないよう、先に読み込んでおく
+if(KARAKARA) KARAKARA_FRAMES.forEach(src => { new Image().src = src; });
+let karakaraTimer = null;
+let karakaraFrameTimer = null;
+function karakaraShock(){
+  const box = document.getElementById("karakaraShow");
+  const img = document.getElementById("karakaraImg");
+  clearTimeout(karakaraTimer);
+  clearInterval(karakaraFrameTimer);
+  box.classList.remove("out");
+  box.hidden = true;
+  void box.offsetWidth;   // アニメーションをやり直させるためのおまじない
+  box.hidden = false;
+
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){
+    img.src = KARAKARA_FRAMES[KARAKARA_FRAMES.length - 1];   // 「動きを減らす」設定では最後の1枚だけ
+  }else{
+    let i = 0;
+    img.src = KARAKARA_FRAMES[0];
+    karakaraFrameTimer = setInterval(()=>{
+      i = (i + 1) % KARAKARA_FRAMES.length;
+      img.src = KARAKARA_FRAMES[i];
+    }, KARAKARA_STEP);
+  }
+
+  const close = ()=>{
+    clearInterval(karakaraFrameTimer);
+    box.classList.add("out");
+    karakaraTimer = setTimeout(()=>{ box.hidden = true; box.classList.remove("out"); }, 300);
+  };
+  box.onclick = ()=>{ clearTimeout(karakaraTimer); close(); };
+  // 1枚目に戻る直前に閉じる（ぴったりだと、消える途中で1枚目が見えてしまう）
+  karakaraTimer = setTimeout(close, KARAKARA_STEP * KARAKARA_FRAMES.length * 2 - 100);
+}
+
+/* 最終日に初めてポケモンを入れたときの「イベントおつかれさまでした！」。タップするまで出しておく */
+function otsukareShow(){
+  const box = document.getElementById("otsukare");
+  box.classList.remove("out");
+  box.hidden = false;
+  fitOtsukareTitle();
+  // 文字の形（フォント）を読み込み終わると幅が変わるので、もう一度合わせる
+  if(document.fonts) document.fonts.load('40px "Potta One"', S.finale.small + S.finale.big).then(fitOtsukareTitle, ()=>{});
+  box.onclick = ()=>{
+    box.classList.add("out");
+    setTimeout(()=>{ box.hidden = true; box.classList.remove("out"); }, 400);
+  };
+}
+/* 「おつかれさまでした！」の幅を、下の絵の幅にぴったり合わせる（実際の幅を測って文字の大きさを決める） */
+function fitOtsukareTitle(){
+  const box = document.getElementById("otsukare");
+  if(box.hidden) return;
+  const stage = box.querySelector(".stage");
+  const ttl = box.querySelector(".ttl");
+  const big = box.querySelector(".ttl .big");
+  ttl.style.fontSize = "";
+  const size = parseFloat(getComputedStyle(ttl).fontSize);
+  if(big.offsetWidth > 0) ttl.style.fontSize = (size * stage.clientWidth / big.offsetWidth) + "px";
+}
+addEventListener("resize", fitOtsukareTitle);
+/* 最終日にまだ1体もポケモンが入っていないか */
+function day7IsEmpty(){
+  return state.days[DAYS - 1].slots.every(s => !s.mons.some(m => m.name));
+}
+
+/* ただよう絵を押したら、スッと消す（ページを開き直すとまた出てくる） */
+document.getElementById("floatGastly").onclick = e=>{
+  const g = e.currentTarget;
+  g.classList.add("vanish");
+  setTimeout(()=>{ g.hidden = true; }, 700);
+};
+
+/* 決まった組み合わせがそろったときの「コンボ～！」。約3秒で閉じる。タップでもすぐ閉じる */
+const COMBO_LINE = S.combo.members || [];
+if(COMBO_LINE.length && S.combo.image) new Image().src = S.combo.image;   // 出すときに待たないよう先に読み込んでおく
+let comboTimer = null;
+function comboShow(){
+  const box = document.getElementById("comboShow");
+  clearTimeout(comboTimer);
+  box.classList.remove("out");
+  box.hidden = true;
+  void box.offsetWidth;   // アニメーションをやり直させるためのおまじない
+  box.hidden = false;
+  const close = ()=>{
+    box.classList.add("out");
+    comboTimer = setTimeout(()=>{ box.hidden = true; box.classList.remove("out"); }, 300);
+  };
+  box.onclick = ()=>{ clearTimeout(comboTimer); close(); };
+  comboTimer = setTimeout(close, 3000);
+}
+
+/* 追加したポケモン1体分の行（名前・色違いボタン・削除） */
+function buildMonRow(slot, mon, view){
+  const row = document.createElement("div");
+  row.className = "mon";
+
+  const name = document.createElement("span");
+  name.className = "name";
+  name.textContent = mon.name + (GHOST.has(mon.name) ? S.scopeMark : "") + "（" + scoreNote(mon.name) + "）";
+
+  // 押すたびに色違いのオン・オフが切り替わる
+  const shiny = document.createElement("button");
+  shiny.className = "shiny" + (mon.shiny ? " on" : "");
+  shiny.textContent = "★色違い";
+  shiny.onclick = ()=>{
+    mon.shiny = !mon.shiny;
+    shiny.classList.toggle("on", mon.shiny);
+    if(mon.shiny) celebrate();   // オンにしたときだけお祝いする
+    refresh();
+  };
+
+  const del = document.createElement("button");
+  del.className = "del";
+  del.textContent = "✕";
+  del.title = "削除";
+  del.onclick = ()=>{
+    const i = slot.mons.indexOf(mon);
+    if(i >= 0) slot.mons.splice(i, 1);
+    row.remove();
+    refresh();
+  };
+
+  row.append(name, shiny, del);
+  view.monsEl.appendChild(row);
+}
+
+function buildSlot(dayData, slotIndex){
+  const slot = dayData.slots[slotIndex];
+  const wrap = document.createElement("div");
+  wrap.className = "slot";
+
+  // 見出し（枠番号・スコア）
+  const head = document.createElement("div");
+  head.className = "slot-head";
+  const no = document.createElement("span");
+  no.className = "slot-no";
+  no.textContent = "リサーチ " + SLOT_MARK[slotIndex];
+  const scoreEl = document.createElement("span");
+  scoreEl.className = "slot-score";
+  head.append(no, scoreEl);
+
+  // リサーチ名
+  const labelInput = document.createElement("input");
+  labelInput.className = "label-input";
+  labelInput.placeholder = "リサーチ名（任意）";
+  labelInput.value = slot.label;
+  labelInput.oninput = ()=>{ slot.label = labelInput.value; save(); };
+
+  // ポケモン
+  const monsEl = document.createElement("div");
+  const addBtn = document.createElement("button");
+  addBtn.textContent = "＋ポケモンを追加";
+  const countEl = document.createElement("span");
+  countEl.className = "count";
+  const addRow = document.createElement("div");
+  addRow.className = "row";
+  addRow.append(addBtn, countEl);
+
+  // シルフスコープ
+  const scopeBox = document.createElement("div");
+  scopeBox.className = "scope-box";
+  const scopeLabel = document.createElement("label");
+  const scopeInput = document.createElement("input");
+  scopeInput.type = "checkbox";
+  scopeInput.checked = slot.scope;
+  const scopeNote = document.createElement("span");
+  scopeNote.className = "scope-note";
+  scopeLabel.appendChild(scopeInput);
+  scopeLabel.append("🔍 " + S.scopeName + "を使う");
+  scopeBox.append(scopeLabel, scopeNote);
+  scopeBox.hidden = !S.useScope;   // スコープを使わないイベントでは出さない
+
+  // 内訳
+  const detailEl = document.createElement("div");
+  detailEl.className = "detail";
+
+  // 写真・投稿
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "image/*";
+  // X などのアプリ内ブラウザでは写真ライブラリを選べないので、コピーした画像の貼り付けも用意する
+  const pasteBtn = document.createElement("button");
+  pasteBtn.textContent = "📋 コピーした画像を貼り付け";
+  const photoRow = document.createElement("div");
+  photoRow.className = "row";
+  photoRow.append(fileInput, pasteBtn);
+  const pasteZone = document.createElement("div");
+  pasteZone.className = "paste-zone";
+  pasteZone.contentEditable = "true";
+  pasteZone.hidden = true;
+  pasteZone.textContent = PASTE_MSG;
+  const photoEl = document.createElement("img");
+  photoEl.className = "photo";
+  photoEl.hidden = true;
+  const imgBtn = document.createElement("button");
+  imgBtn.textContent = "📷 投稿用画像を作る";
+  imgBtn.disabled = true;
+  const txtBtn = document.createElement("button");
+  txtBtn.textContent = "📋 投稿文をコピー";
+  const postText = document.createElement("textarea");
+  postText.className = "post-text";
+  postText.hidden = true;
+  const postRow = document.createElement("div");
+  postRow.className = "row";
+  postRow.append(imgBtn, txtBtn);
+
+  // 作った投稿用画像（iPhoneでは共有メニューの「画像を保存」で写真アプリに入る）
+  const resultBox = document.createElement("div");
+  resultBox.className = "result";
+  resultBox.hidden = true;
+  const resultImg = document.createElement("img");
+  resultImg.alt = "投稿用画像";
+  const shareBtn = document.createElement("button");
+  shareBtn.className = "share";
+  shareBtn.textContent = "📤 保存・共有する";
+  const dlLink = document.createElement("a");
+  dlLink.textContent = "ファイルとしてダウンロード";
+  const resultRow = document.createElement("div");
+  resultRow.className = "row";
+  resultRow.append(shareBtn, dlLink);
+  const resultNote = document.createElement("div");
+  resultNote.className = "note";
+  resultBox.append(resultImg, resultRow, resultNote);
+
+  // スコアの提出（主催者の Googleフォームを、点数などを入れた状態で開く）
+  const submitBtn = document.createElement("button");
+  submitBtn.className = "submit";
+  submitBtn.textContent = "🏆 スコアを提出";
+  const submitNote = document.createElement("div");
+  submitNote.className = "note";
+  submitNote.textContent = "X に投稿したあとに押してください。フォームには投稿のURLを貼ってから送信します。";
+  const submitRow = document.createElement("div");
+  submitRow.className = "submit-row";
+  submitRow.append(submitBtn, submitNote);
+
+  const view = {
+    slot, day: dayData.day, index: slotIndex,
+    scoreEl, detailEl, scopeInput, scopeNote, addBtn, countEl, monsEl,
+    photoEl, imgBtn, postText,
+    resultBox, resultImg, shareBtn, dlLink, resultNote
+  };
+  views.push(view);
+
+  // ポケモンのボタン一覧（「＋ポケモンを追加」で開く）
+  const palette = buildPalette(slot, view);
+
+  wrap.append(head, labelInput, monsEl, addRow, palette, scopeBox, detailEl,
+              photoRow, pasteZone, photoEl, postRow, postText, resultBox, submitRow);
+
+  // 既存データの行を並べる
+  slot.mons.forEach(m => buildMonRow(slot, m, view));
+
+  // ボタン一覧を開く・閉じる（全部の枠に出すと画面が長くなるため）
+  addBtn.onclick = ()=>{
+    palette.hidden = !palette.hidden;
+    addBtn.textContent = palette.hidden ? "＋ポケモンを追加" : "ボタンを閉じる";
+  };
+
+  scopeInput.onchange = ()=>{ slot.scope = scopeInput.checked; refresh(); };
+
+  fileInput.onchange = ()=>{
+    const f = fileInput.files[0];
+    if(f) loadPhoto(view, f);
+  };
+
+  // まずクリップボードを直接読む。読めない環境では貼り付け欄を出して「ペースト」してもらう
+  pasteBtn.onclick = async ()=>{
+    if(navigator.clipboard && navigator.clipboard.read){
+      try{
+        const items = await navigator.clipboard.read();
+        for(const it of items){
+          const type = it.types.find(t => t.startsWith("image/"));
+          if(type){ loadPhoto(view, await it.getType(type)); return; }
+        }
+        alert(NO_IMAGE_MSG);
+        return;
+      }catch(e){ /* 下の貼り付け欄に切り替える */ }
+    }
+    pasteZone.hidden = false;
+    pasteZone.focus();
+  };
+  pasteZone.addEventListener("paste", e=>{
+    e.preventDefault();
+    const files = e.clipboardData ? [...e.clipboardData.files] : [];
+    const f = files.find(x => x.type.startsWith("image/"));
+    if(f){
+      loadPhoto(view, f);
+      pasteZone.hidden = true;
+      pasteZone.blur();
+    }else{
+      alert(NO_IMAGE_MSG);
+    }
+  });
+  // 貼り付け欄に文字を打ち込めないようにする
+  pasteZone.addEventListener("beforeinput", e=>{ e.preventDefault(); });
+
+  imgBtn.onclick = ()=> makeImage(view);
+  shareBtn.onclick = ()=> shareImage(view);
+  txtBtn.onclick = ()=> copyPostText(view);
+  submitBtn.onclick = ()=> submitScore(view);
+
+  return wrap;
+}
+
+/* 入力済みの枠か（ポケモン・リサーチ名・スコープのどれかがあれば入力済み）
+   slotの形は emptySlot() で固定なので、項目を直接見て判定する。
+   Object.values() で一括判定すると scope:false や mons:[] が「値あり」と見なされ、
+   すべて入力済みになってしまうため使わない。 */
+function hasInput(slot){
+  return slot.mons.some(m => m.name) || slot.label.trim() !== "" || slot.scope === true;
+}
+
+/* 最後に入力したDAY（まだ何もなければ0） */
+function lastEnteredDay(){
+  for(let i = state.days.length - 1; i >= 0; i--){
+    if(state.days[i].slots.some(hasInput)) return state.days[i].day;
+  }
+  return 0;
+}
+
+function buildAll(){
+  // 開き直したときは「前回入力したDAY」と「その次のDAY」を開く。
+  // 途中で1日飛ばしても、続きから再開できるようにするため。
+  const last = lastEnteredDay();
+  const openDays = last === 0 ? [1] : [last, last + 1];
+
+  daysEl.innerHTML = ""; // 再描画時のために一旦クリア
+
+  state.days.forEach(d => {
+    const det = document.createElement("details");
+    det.className = "day";
+    det.open = openDays.includes(d.day);
+
+    const sum = document.createElement("summary");
+    const ttl = document.createElement("span");
+    ttl.textContent = "DAY" + d.day;
+    const best = document.createElement("span");
+    best.className = "daybest";
+    sum.append(ttl, best);
+    det.appendChild(sum);
+    det.dayBestEl = best;
+
+    for(let i = 0; i < SLOTS_PER_DAY; i++){
+      det.appendChild(buildSlot(d, i));
+    }
+    daysEl.appendChild(det);
+    d._el = det;
+  });
+}
+
+/* ============================================================
+   再計算と表示更新
+   ============================================================ */
+function signed(v){ return v > 0 ? "+" + v : String(v); }
+
+function refresh(){
+  // スコープはイベント期間中1回だけ
+  const scopeUsed = views.some(v => v.slot.scope);
+  let best = null;
+
+  views.forEach(v=>{
+    const { total, items, karakara } = calcSlot(v.slot);
+    v.total = total;
+    v.items = items;
+
+    // 作った後にスコアが変わったら、古い画像は消して作り直してもらう
+    if(v.result && v.result.total !== total) clearResult(v);
+
+    // スコア
+    v.scoreEl.textContent = total + "点";
+    v.scoreEl.className = "slot-score " + (total > 0 ? "p" : total < 0 ? "m" : "");
+
+    // 内訳
+    if(items.length === 0 && !karakara){
+      v.detailEl.textContent = "ポケモンを追加すると内訳が出ます";
+    }else{
+      const lines = items.map(it=>{
+        let line = it.text + "　" + signed(it.value);
+        if(it.scoped) line += "　→ " + signed(it.final) + "（スコープ）";
+        const cls = karakara ? "zeroed" : it.scoped ? "scoped" : "";
+        return cls ? '<span class="' + cls + '">' + line + "</span>" : line;
+      });
+      if(karakara) lines.push('<span class="karakara">' + KARAKARA + '出現 → スコア0</span>');
+      v.detailEl.innerHTML = lines.join("<br>");
+    }
+
+    // ポケモン数
+    v.countEl.textContent = v.slot.mons.length + " / " + MAX_MONS + " 体";
+    const full = v.slot.mons.length >= MAX_MONS;
+    v.palButtons.forEach(b => { b.disabled = full; });
+
+    // スコープの排他制御
+    const locked = scopeUsed && !v.slot.scope;
+    v.scopeInput.disabled = locked;
+    v.scopeNote.textContent = v.slot.scope ? "（期間中1回のみ・使用中）"
+                            : locked       ? "（他のリサーチで使用済み）"
+                            : "";
+
+    // ベストスコア候補（空の枠は対象外）
+    const hasMon = v.slot.mons.some(m => m.name);
+    if(hasMon && (best === null || total > best.total)) best = v;
+  });
+
+  // DAY見出しのベスト
+  state.days.forEach(d=>{
+    const dayViews = views.filter(v => v.day === d.day && v.slot.mons.some(m => m.name));
+    d._el.dayBestEl.textContent = dayViews.length
+      ? "最高 " + Math.max(...dayViews.map(v => v.total)) + "点"
+      : "未記録";
+  });
+
+  // ベストスコア表示
+  document.getElementById("bestVal").textContent = best
+    ? "DAY" + best.day + " " + SLOT_MARK[best.index] + "　" + best.total + "点"
+      + (best.slot.label ? "（" + best.slot.label + "）" : "")
+    : "まだ記録がありません";
+
+  save();
+}
+
+/* ============================================================
+   X投稿用の出力
+   ============================================================ */
+function buildPostText(view){
+  const names = view.slot.mons
+    .filter(m => m.name)
+    .map(m => m.name + (m.shiny ? "★" : ""));
+  const lines = [
+    S.hashtag,
+    "DAY" + view.day + " " + SLOT_MARK[view.index] + "　" + view.total + "点"
+  ];
+  if(names.length) lines.push(names.join(" / "));
+  if(view.slot.scope) lines.push("🔍" + S.scopeName + "使用");
+  return lines.join("\n");
+}
+
+/* ============================================================
+   スコアの提出（主催者の Googleフォーム）
+   フォームのURLと各質問の番号（entry.〜）は settings.js の form に入れる。
+   空のままだと、ボタンを押したときに「まだ設定されていません」と出る。
+   番号の調べ方は organizer.html の「④」を参照
+   ============================================================ */
+const SUBMIT_FORM = S.form;
+const PLAYER_KEY = S.saveName + "_player";
+
+/* 提出に使う名前（X のID）。この端末に覚えておく */
+const playerInput = document.getElementById("playerName");
+try{ playerInput.value = localStorage.getItem(PLAYER_KEY) || ""; }catch(e){}
+playerInput.oninput = ()=>{
+  playerInput.closest(".player").classList.remove("missing");
+  try{ localStorage.setItem(PLAYER_KEY, playerInput.value.trim()); }catch(e){}
+};
+
+/* 点数などを入れた状態の Googleフォームのリンクを作る（Googleフォームの「事前入力」のしくみ） */
+const SUBMIT_LABELS = { name:"X のID", day:"DAY", slot:"リサーチ", score:"点数", mons:"出たポケモン", scope:S.scopeName };
+/* X のIDの書き方をそろえる（@あり・なし、大文字・小文字、空白のちがいで、
+   主催者の表で同じ人が別の人として数えられないようにする） */
+function normalizeId(s){
+  const id = s.replace(/\s/g, "").replace(/^[@＠]+/, "").toLowerCase();
+  return id ? "@" + id : "";
+}
+function submitValues(view){
+  return {
+    name:  normalizeId(playerInput.value),
+    day:   "DAY" + view.day,
+    slot:  SLOT_MARK[view.index],
+    score: String(view.total),
+    mons:  view.slot.mons.filter(m => m.name).map(m => m.name + (m.shiny ? "★" : "")).join(" / "),
+    scope: view.slot.scope ? "使用" : "なし"
+  };
+}
+function buildSubmitUrl(view){
+  const e = SUBMIT_FORM.entries;
+  const values = submitValues(view);
+  const p = new URLSearchParams({ usp:"pp_url" });
+  Object.keys(values).forEach(k => { if(e[k]) p.append(e[k], values[k]); });
+  return SUBMIT_FORM.url + "?" + p.toString();
+}
+
+function submitScore(view){
+  if(!view.slot.mons.some(m => m.name)){
+    alert("このリサーチには、まだポケモンが入っていません。ポケモンを入れてから提出してください。");
+    return;
+  }
+  if(!playerInput.value.trim()){
+    alert("いちばん上の「👤 あなたの X のID」に、自分のIDを入れてから提出してください。");
+    const box = playerInput.closest(".player");
+    box.classList.add("missing");
+    box.scrollIntoView({ behavior:"smooth", block:"center" });
+    playerInput.focus();
+    return;
+  }
+  if(!SUBMIT_FORM.url){
+    const v = submitValues(view);
+    alert("提出先（主催者の Googleフォーム）がまだ設定されていません。\n主催者がフォームを作ると、このボタンから提出できるようになります。\n\n【この内容で提出されます】\n"
+      + Object.keys(SUBMIT_LABELS).map(k => SUBMIT_LABELS[k] + "：" + v[k]).join("\n"));
+    return;
+  }
+  // 新しいタブでフォームを開く（このページの記録はそのまま残る）
+  window.open(buildSubmitUrl(view), "_blank", "noopener");
+}
+
+function copyPostText(view){
+  const text = buildPostText(view);
+  view.postText.hidden = false;
+  view.postText.value = text;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text)
+      .then(()=> alert("投稿文をコピーしました"))
+      .catch(()=> view.postText.select());
+  }else{
+    view.postText.select();
+  }
+}
+
+/* 画像の読み込みを待つ */
+function loadImage(src){
+  return new Promise((ok, ng)=>{
+    const img = new Image();
+    img.onload = ()=> ok(img);
+    img.onerror = ng;
+    img.src = src;
+  });
+}
+
+const FONT = '"M PLUS 1p", sans-serif';
+
+/* 投稿用画像：写真の下に、シンプルなスコア帯を付け足す（写真には重ねない）
+   ポケモン名は投稿文に入るので、画像には入れない */
+async function makeImage(view){
+  const src = photos[view.day + "-" + view.index];
+  if(!src) return;
+
+  const img = await loadImage(src);
+
+  const day = "DAY" + view.day + " " + SLOT_MARK[view.index];
+  const tag = S.hashtag;
+  const scopeLabel = "スコープ使用";
+  const scoreText = view.total + "点";
+
+  // 帯で使う文字のフォントを読み込んでから描く（読み込み前に描くと別の字体になる）
+  try{
+    await document.fonts.load("800 40px " + FONT, day + scoreText);
+    await document.fonts.load("700 40px " + FONT, tag + scopeLabel);
+  }catch(e){ /* 読めなくても端末の字体で描く */ }
+
+  {
+    const maxW = 1080;
+    const scale = Math.min(1, maxW / img.width);
+    const w = Math.round(img.width * scale);
+    const h = Math.round(img.height * scale);
+    const u = w / 1080;            // 横幅1080pxを基準にした大きさの単位
+    const pad = 40 * u;
+    const barH = Math.round(120 * u);
+
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h + barH;
+    const ctx = c.getContext("2d");
+
+    ctx.drawImage(img, 0, 0, w, h);
+
+    // 帯（無地。色は settings.js の colors.band）
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--band").trim() || "#1f4e79";
+    ctx.fillRect(0, h, w, barH);
+
+    // 左から「DAY1 ①」「ハッシュタグ」「スコープ使用」、右はしに点数
+    const cy = h + barH / 2;
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ffffff";
+
+    ctx.textAlign = "left";
+    ctx.font = "800 " + 40 * u + "px " + FONT;
+    ctx.fillText(day, pad, cy);
+    let x = pad + ctx.measureText(day).width + 18 * u;
+
+    ctx.font = "700 " + 28 * u + "px " + FONT;
+    ctx.fillStyle = "rgba(255,255,255,.82)";
+    ctx.fillText(tag, x, cy);
+    x += ctx.measureText(tag).width + 18 * u;
+
+    if(view.slot.scope){
+      ctx.font = "700 " + 24 * u + "px " + FONT;
+      const pw = ctx.measureText(scopeLabel).width + 24 * u;
+      const ph = 38 * u;
+      ctx.strokeStyle = "rgba(255,255,255,.7)";
+      ctx.lineWidth = Math.max(1, 2 * u);
+      ctx.beginPath();
+      ctx.roundRect(x, cy - ph / 2, pw, ph, ph / 2);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(scopeLabel, x + 12 * u, cy);
+    }
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 " + 60 * u + "px " + FONT;
+    ctx.fillText(scoreText, w - pad, cy);
+
+    c.toBlob(blob=>{
+      if(!blob) return;
+      clearResult(view);
+      const name = S.saveName + "_day" + view.day + "_" + (view.index + 1) + ".png";
+      const file = new File([blob], name, { type:"image/png" });
+      const url = URL.createObjectURL(blob);
+      view.result = { file, url, total: view.total };
+
+      view.resultImg.src = url;
+      view.dlLink.href = url;
+      view.dlLink.download = name;
+
+      // 共有メニューにファイルを渡せる端末（iPhoneなど）は共有ボタンを出す。
+      // ダウンロードだと iPhone では「ファイル」アプリに入ってしまうため。
+      const canShare = !!(navigator.canShare && navigator.canShare({ files:[file] }));
+      view.shareBtn.hidden = !canShare;
+      view.resultNote.textContent = canShare
+        ? "「保存・共有する」→「X」で、画像と投稿文が X の投稿欄に入ります（投稿文が入らなかったときは、コピー済みなので貼り付けてください）。「画像を保存」で写真アプリにも保存できます。"
+        : "画像を長押し（パソコンは右クリック）して保存してください。";
+
+      view.resultBox.hidden = false;
+      view.resultBox.scrollIntoView({ behavior:"smooth", block:"nearest" });
+    }, "image/png");
+  }
+}
+
+/* 共有メニューを開く。画像の生成とは別のタップで呼ぶ
+   （Safariはタップ直後でないと共有メニューを開かせてくれないため） */
+function shareImage(view){
+  if(!view.result) return;
+  // 投稿文もいっしょに渡す（X を選ぶと投稿欄に入る。ただし X アプリ側の都合で入らないこともある）
+  const text = buildPostText(view);
+  const data = { files:[view.result.file], text };
+  const withText = navigator.canShare && navigator.canShare(data);
+  navigator.share(withText ? data : { files:[view.result.file] }).catch(e=>{
+    if(e && e.name === "AbortError") return;   // 共有メニューを閉じただけ
+    alert("共有できませんでした。画像を長押しして保存してください。");
+  });
+  // 投稿文が入らなかったときのために、クリップボードにもコピーしておく（入らなければ貼り付けるだけ）
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).catch(()=>{});
+  }
+}
+
+function clearResult(view){
+  if(view.result){
+    URL.revokeObjectURL(view.result.url);
+    view.result = null;
+  }
+  view.resultBox.hidden = true;
+  view.resultImg.removeAttribute("src");
+}
+
+/* ============================================================
+   起動
+   ============================================================ */
+/* 開いたDAYまでスクロールする（ベストスコア帯に隠れないよう少し上に余白をとる） */
+function scrollToOpenDay(){
+  const last = lastEnteredDay();
+  if(last === 0) return;               // 初回は先頭（DAY1）のまま
+  const el = state.days[last - 1]._el;
+  if(!el) return;
+  const bar = document.querySelector(".best");
+  const offset = (bar ? bar.offsetHeight : 0) + 8;
+  const y = el.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo(0, Math.max(0, y));
+}
+
+// ブラウザによる読み込み時の位置復元を止める（上の移動が打ち消されないように）
+if("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+// アプリ内ブラウザなら Safari（Android は Chrome）で開き直す案内を出す。
+// 以前は x-safari-https:// で Safari を直接開くボタンにしていたが、X の中では反応しなかったので、
+// URLをコピーしてもらう方式にしている
+if(isInAppBrowser()){
+  document.getElementById("inapp").hidden = false;
+  if(!/iPhone|iPad|iPod/.test(navigator.userAgent)){
+    document.querySelectorAll("#inapp .browser").forEach(el => { el.textContent = "Chrome"; });
+  }
+  const pageUrl = location.origin + location.pathname;
+  const urlBox = document.getElementById("pageUrl");
+  urlBox.value = pageUrl;
+  const copyBtn = document.getElementById("copyUrl");
+  copyBtn.onclick = ()=>{
+    const done = ()=>{ copyBtn.textContent = "✅ コピーしました"; };
+    // コピーできないときは、URLの欄を出して長押しでコピーしてもらう
+    const fallback = ()=>{
+      urlBox.hidden = false;
+      urlBox.focus();
+      urlBox.select();
+      copyBtn.textContent = "下の欄を長押しして「コピー」してください";
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(pageUrl).then(done, fallback);
+    }else{
+      fallback();
+    }
+  };
+}
+
+applySettings();
+buildAll();
+refresh();
+scrollToOpenDay();
+</script>
+</body>
+</html>

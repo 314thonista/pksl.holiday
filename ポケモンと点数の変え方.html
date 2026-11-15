@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ポケモンと点数の変え方</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@700;800&display=swap">
+<style>
+:root{
+  --bg:#f7fbff; --fg:#1d2433; --sub:#5a6878; --line:#d3e0ec;
+  --accent:#1f4e79; --red:#c8102e; --soft:#eaf3fb;
+}
+*{box-sizing:border-box}
+html,body{font-family:"M PLUS 1p",system-ui,sans-serif;font-weight:800}
+h1,h2,h3,b,strong,th{font-weight:inherit}
+body{max-width:820px;margin:0 auto;padding:0 16px 80px;background:var(--bg);color:var(--fg);line-height:1.85}
+header{margin:0 -16px 20px;padding:24px 16px 20px;color:#fff;
+  background:linear-gradient(180deg,#0b1d3a 0%,#1b3a66 55%,#2f6496 100%)}
+header h1{margin:0;font-size:1.5em}
+header p{margin:6px 0 0;color:#cfe6ff}
+h2{font-size:1.2em;color:var(--accent);margin:40px 0 10px;padding:6px 12px;border-left:6px solid var(--red);background:var(--soft);border-radius:0 8px 8px 0}
+ol,ul{padding-left:1.5em}
+li{margin:6px 0}
+b{color:var(--accent)}
+code{font-family:Consolas,"M PLUS 1p",monospace;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--red)}
+pre{margin:8px 0;padding:12px;border-radius:8px;background:#0b1d3a;color:#e6f4ff;font-family:Consolas,"M PLUS 1p",monospace;font-weight:700;font-size:.92em;white-space:pre-wrap;line-height:1.6}
+pre .c{color:#8fb3d6}
+pre .hl{background:#c8102e;color:#fff;border-radius:3px;padding:0 3px}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95em;background:#fff}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.box{padding:12px 14px;border-radius:10px;margin:10px 0}
+.ok{background:#e8f5ee;border:1px solid #b9dfc9}
+.warn{background:#fff8e1;border:1px solid #e0a800}
+.tip{background:#fff;border:1px dashed var(--accent)}
+.where{display:block;margin:4px 0;padding:6px 10px;border-radius:8px;background:#fff;border:1px dashed var(--accent);font-size:.95em}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✏️ ポケモンと点数の変え方</h1>
+  <p>加点・減点のポケモン、0点になるポケモンを、自分で変えるためのメモ。<br>
+  名前と数字を書きかえるだけで変えられます。</p>
+</header>
+
+<p><b>はい、変えられます。</b>ポケモンと点数は <code>settings.js</code> の中に「<b>1行＝ポケモン1種類</b>」の形で並べてあります。プログラムを書くのではなく、<b>名前と数字を書きかえるだけ</b>です。</p>
+<p>ほかの設定（名前・画像・色など）は <a href="説明書.html">説明書.html</a> を見てください。</p>
+
+<!-- ============================================================ -->
+<h2>はじめに：どこを開くか（4つとも同じ）</h2>
+<ol>
+  <li>エクスプローラーを開く → <b>Claude</b> フォルダ → <b>ポケスリ</b> フォルダ → <b>pksl.holiday</b> フォルダ</li>
+  <li><code>settings.js</code> を<b>右クリック</b> →「<b>プログラムから開く</b>」→「<b>メモ帳</b>」
+    <span class="where">→ 一番上に「★★★ 設定ファイル（settings.js）★★★」と出れば開けています。<br>
+    ※ ダブルクリックで開くと、エラーの小さい画面が出ることがあるので、必ず右クリックから開いてください。</span></li>
+  <li>下のほうへスクロールして、「<b>⑤ ポケモンと点数</b>」と書いてあるところを探す
+    <span class="where">→ <b>Ctrl + F</b> を押して「⑤」と入れて Enter を押すと、そこに飛べます。</span></li>
+</ol>
+
+<!-- ============================================================ -->
+<h2>① 加点・減点の点数を変える</h2>
+<p>今はこうなっています：</p>
+<pre>      { name: "<span class="hl">デリバード</span>",   score: <span class="hl">12</span>, scope: true },</pre>
+<ul>
+  <li><code>name:</code> の後ろの <code>"デリバード"</code> が <b>ポケモンの名前</b></li>
+  <li><code>score:</code> の後ろの <code>12</code> が <b>1体の点数</b></li>
+</ul>
+<p><b>例：デリバードを 12点 → 15点 にしたい</b><br>→ <code>12</code> を <code>15</code> に書きかえるだけです。</p>
+<pre>      { name: "デリバード",   score: <span class="hl">15</span>, scope: true },</pre>
+<p><b>例：減点にしたい（マイナス8点）</b><br>→ 数字の前に半角の <code>-</code>（マイナス）を付けます。</p>
+<pre>      { name: "デリバード",   score: <span class="hl">-8</span>, scope: true },</pre>
+
+<!-- ============================================================ -->
+<h2>② ポケモンを増やす・消す</h2>
+<ol>
+  <li>似ている行を<b>1行まるごと</b>選んでコピー（<b>Ctrl + C</b>）</li>
+  <li>その行のすぐ下に貼り付け（<b>Ctrl + V</b>）</li>
+  <li>名前と点数を書きかえる</li>
+</ol>
+<p><b>例：「ユキハミ 8点」を足したい</b></p>
+<pre>      { name: "デリバード",   score: 12, scope: true },
+      { name: "<span class="hl">ユキハミ</span>",     score: <span class="hl">8</span>,  scope: true },   <span class="c">← 足した行</span></pre>
+
+<p><b><code>scope: true</code> の意味</b>：シルフスコープで2倍になれるポケモン、という印です（ツールでは名前の横に ❄ が付きます）。<br>
+スコープの対象外にしたいときは、<code>, scope: true</code> を消して、次の形にします：</p>
+<pre>      { name: "ユキハミ",     score: 8 },</pre>
+
+<p><b>ポケモンを消したいとき</b>は、その1行をまるごと消します。</p>
+
+<!-- ============================================================ -->
+<h2>③ 加点の仲間・減点の仲間を入れかえる</h2>
+<p>ポケモンは「<b>グループ</b>」に分けて並べてあります。ツールでは、グループごとに見出しが付いてボタンが並びます。</p>
+<pre>    { name: "<span class="hl">加点（❄＝スコープ候補）【仮】</span>", pokemon: [
+      <span class="c">…加点のポケモンの行…</span>
+    ]},
+    { name: "<span class="hl">減点【仮】</span>", pokemon: [
+      <span class="c">…減点のポケモンの行…</span>
+    ]},</pre>
+<ul>
+  <li>減点のポケモンを足したいときは、<b>「減点【仮】」の下の行の並び</b>に1行足します</li>
+  <li>見出しの文字（<code>"減点【仮】"</code> の部分）は自由に変えられます。本番のときは「【仮】」を消してください</li>
+</ul>
+<div class="box tip">💡 実は、点数の <b>＋とー</b> で、緑のボタン（加点）か赤のボタン（減点）かが自動で決まります。グループ分けは「ボタンの並び方の見た目」だけなので、多少まちがえても計算は狂いません。</div>
+
+<!-- ============================================================ -->
+<h2>④ 0点になるポケモン（ゴーストマスターズのカラカラ）</h2>
+<p><b>Ctrl + F</b> で「<b>⑦</b>」を探すと、ここがあります：</p>
+<pre>  zero: {
+    name:    <span class="hl">""</span>,                 <span class="c">// 例： "カラカラ"</span></pre>
+<p>今は <code>""</code>（空っぽ）なので、<b>0点のルールは使っていない状態</b>です。</p>
+<p><b>例：「ヤミラミが出たら0点」にしたい</b><br>→ <code>""</code> の間に名前を入れるだけです。</p>
+<pre>    name:    "<span class="hl">ヤミラミ</span>",</pre>
+<p>これで、ボタン一覧のいちばん下に「スコアが0になる」という見出しとボタンが出て、選ぶと0点になり、0点の絵（<code>zero.png</code>）が画面いっぱいに出ます。<br>
+<b>ルールがないときは、<code>""</code> のまま</b>にしておいてください。</p>
+<div class="box warn">⚠ 0点のポケモンは<b>1種類だけ</b>入れられます。2種類以上あるルールのときは、Claude に相談してください。</div>
+
+<!-- ============================================================ -->
+<h2>書きかえたあとに必ずすること</h2>
+<ol>
+  <li>メモ帳で <b>Ctrl + S</b>（保存）
+    <span class="where">→ タイトルの横の印が消えれば保存できています。</span></li>
+  <li>ツール（<code>index.html</code>）を開いているブラウザで <b>F5</b>
+    <span class="where">→ 変わらないときは <b>Ctrl + F5</b>（ブラウザが古い設定を覚えていることがあるため）。</span></li>
+  <li>「<b>＋ポケモンを追加</b>」を押して、ボタンが思ったとおりに並んでいるか見る</li>
+  <li>公式の例と同じポケモンを入れて、<b>点数が同じになるか</b>確かめる</li>
+</ol>
+<p>もし赤い枠で「<b>settings.js の書き方に、まちがいがあるようです</b>」と出たら、最後に書きかえた行を見直してください。よくあるまちがいは3つです。</p>
+<table>
+  <tr><th>よくあるまちがい</th><th>正しい形</th></tr>
+  <tr><td><code>"</code> が片方しかない</td><td><code>name: "ユキハミ",</code></td></tr>
+  <tr><td>行の最後の <code>,</code>（半角カンマ）が消えている</td><td><code>score: 8 },</code></td></tr>
+  <tr><td>全角の <code>”</code> や <code>，</code> を使っている</td><td>半角の <code>"</code> と <code>,</code> を使う</td></tr>
+</table>
+<p>どうしても直らないときは、メモ帳で <b>Ctrl + Z</b>（元に戻す）を何回か押せば、書きかえる前に戻せます。</p>
+
+<!-- ============================================================ -->
+<h2>自分では変えられないもの（このときは相談）</h2>
+<p><b>名前と数字を変えるだけなら、全部自分で変えられます。</b>ただし、<b>計算のしかたそのもの</b>が変わるルールのときは、<code>index.html</code> の中を直す必要があります。例えば：</p>
+<ul>
+  <li>「スコープで3倍」「全員2倍」など、倍の数やかけ方がちがう</li>
+  <li>0点になるポケモンが2種類以上ある</li>
+  <li>「○○タイプが3体以上でボーナス」のような、新しい種類のボーナスがある</li>
+</ul>
+<p>12月にルールが発表されたら、まず「名前と点数を変えるだけで済むか」を見てください。迷ったら、ルールの画像やページをそのまま Claude に見せて、「<b>ポケスリ の pksl.holiday の点数表を、このルールに合わせたい</b>」と伝えてください。</p>
+
+<div class="box ok">💡 練習するなら：「デリバードの点数を 12 → 15 に変えて、ツールのボタンが『+15』になるか見る」を1回やってみるのがおすすめです。終わったら 12 に戻してください。</div>
+
+</body>
+</html>
