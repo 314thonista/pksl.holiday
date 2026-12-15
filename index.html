@@ -11,6 +11,15 @@
 <link rel="apple-touch-icon" id="touchIcon" href="icon.png">
 <!-- ホーム画面に追加したときのアイコンの下の名前（settings.js の homeName が入る） -->
 <meta name="apple-mobile-web-app-title" id="homeName" content="">
+<!-- X（Twitter）・LINE などに URL を貼ったときのリンクカード
+     ※ X などはプログラムを動かさずにここだけ読むので、settings.js ではなくここに直接書く
+     ※ og:image は完全な URL で書く（X は「ogp.png」だけだと読めない） -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yukigassen-2026.vercel.app/">
+<meta property="og:title" content="ポケスリ雪合戦2026 スコア記録">
+<meta property="og:description" content="ポケスリ雪合戦2026の点数を記録・計算して、Xに投稿できるツールです">
+<meta property="og:image" content="https://yukigassen-2026.vercel.app/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
 <!-- 文字は M PLUS 1p（Bold 700・Heavy 800） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,7 +94,7 @@ body{
 .hero{
   position:relative;
   display:flex;align-items:flex-end;justify-content:space-between;gap:4px;
-  margin:0 -10px 6px;padding:16px 10px 22px;
+  margin:0 -10px 6px;padding:16px 10px 54px;   /* 下を広めにあけて、ユキハミがはう雪の通り道にする */
   background:
     radial-gradient(circle at 50% 118%,rgba(255,255,255,.28) 0%,transparent 55%),
     linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 55%,var(--sky-bottom) 100%);
@@ -115,8 +124,23 @@ body{
 }
 .hero img{position:relative;z-index:1;height:92px;width:auto;flex:none;
   filter:drop-shadow(0 0 8px rgba(255,255,255,.45))}
-.hero .l{transform:rotate(-6deg);animation:float 3.2s ease-in-out infinite}
-.hero .r{animation:float 3.2s ease-in-out -1.6s infinite}
+/* 左のポケモン（ユキハミ）：題字の横ではなく、下の雪の上を右から左へ、イモムシのようにはっていく
+   ・crawlAcross … 画面の右はしから左はしの外まで、ゆっくり進む（行ききったら右から また出てくる）
+   ・inchworm   … 体を「平たくのびる → 背中を丸めてちぢむ」をくり返す（イモムシの動き） */
+.hero .l{position:absolute;z-index:2;left:12px;bottom:3px;height:46px;
+  transform-origin:50% 100%;
+  animation:crawlAcross 32s linear infinite, inchworm 1.2s ease-in-out infinite}
+@keyframes crawlAcross{from{left:100%}to{left:-70px}}
+@keyframes inchworm{
+  0%,100%{scale:1 1}
+  35%    {scale:1.2 .84}   /* 頭をのばして、平たくなる */
+  50%    {scale:1.2 .84}
+  80%    {scale:.88 1.12}  /* おしりを引きよせて、背中が丸くなる */
+}
+/* ユキハミが下へ移ったので、題字が まんなかに来るよう、左にモスノウと同じ幅のすき間をあける */
+.hero-title{flex:1;margin-left:64px}
+/* 右のポケモン（モスノウ）：視線がユキハミに集まるよう動かさず、大きめに置く */
+.hero .r{height:128px;margin:-14px -6px -26px 0;align-self:center}
 
 .hero-title{position:relative;z-index:1;text-align:center;min-width:0;padding-bottom:2px}
 .hero-title .game{font-size:.75em;font-weight:700;letter-spacing:.3em;color:#cfe6ff}
@@ -312,8 +336,11 @@ details.guide[open]>summary::before{content:"▼"}
 }
 .karakara-show[hidden]{display:none}
 .karakara-show.out{animation:fadeout .3s ease forwards}
-.karakara-show img{width:100%;max-width:720px;border-radius:12px;
+.karakara-show img{width:100%;max-width:720px;max-height:calc(100vh - 24px);object-fit:contain;border-radius:12px;
   box-shadow:0 8px 30px rgba(0,0,0,.5)}
+/* 画面いっぱいに出すとき（デリバードなど）：すき間なし・角丸なし */
+.karakara-show.full{padding:0;background:rgba(0,0,0,.85)}
+.karakara-show.full img{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;box-shadow:none}
 @keyframes kkIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
 
 /* いつも画面の真ん中あたりを、ふよふよただよう絵。押すとスッと消える（次に開いたときにまた出る） */
@@ -443,7 +470,7 @@ details.guide[open]>summary::before{content:"▼"}
 <!-- スコアの提出に使う名前（1回入れれば覚えておく） -->
 <div class="player">
   <label for="playerName">👤 あなたの X のID（スコアの提出に使います）</label>
-  <input id="playerName" placeholder="@holiday_master" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <input id="playerName" placeholder="@yukigassen_2026" autocomplete="off" autocapitalize="off" spellcheck="false">
 </div>
 
 <!-- 使い方（ふだんは閉じておき、タップで開く） -->
@@ -576,7 +603,8 @@ const S = Object.assign({
   saveName:"holidaymasters", hashtag:"", scopeMark:"❄", useScope:true, scopeName:"シルフスコープ",
   days:7, slotsPerDay:2, maxPokemon:10, snow:true,
   images:{}, groups:[], bonus:[],
-  zero:{ name:"", images:[], seconds:0.8 },
+  zero:{ name:"", images:[], seconds:0.8, full:false },
+  popups:[],
   shiny:{ image:"", text:"" },
   combo:{ members:[], image:"", text:"" },
   float:{ image:"" },
@@ -843,11 +871,12 @@ function buildPalette(slot, view){
         buildMonRow(slot, mon, view);
         refresh();
         if(n === KARAKARA) karakaraShock();   // スコア0になるので大きく知らせる
+        else if(POPUPS[n]) popupShow(n);       // 絵を出すポケモン（ミュウ・ホリタマなど）
         // コンボの組み合わせが新しく1セットそろったらコンボ
         else if(COMBO_LINE.length && familySets(slot, COMBO_LINE) > combosBefore) comboShow();
         // 最終日に初めて入力したら、イベントおつかれさま
         // （0点の絵が出ているときは、それが終わってから出す）
-        if(lastDayFirst) setTimeout(otsukareShow, n === KARAKARA ? KARAKARA_STEP * KARAKARA_FRAMES.length * 2 : 0);
+        if(lastDayFirst) setTimeout(otsukareShow, n === KARAKARA ? KARAKARA_STEP * KARAKARA_FRAMES.length * 2 : popupMs(n));
       };
       grid.appendChild(b);
       view.palButtons.push(b);
@@ -868,6 +897,7 @@ const CONGRATS_TEXT = S.shiny.text || "";
 let congratsTimer = null;
 let typeTimer = null;
 function celebrate(){
+  if(!S.shiny.image && !CONGRATS_TEXT) return;   // 絵も文字もないときは、何も出さない
   const box = document.getElementById("congrats");
   const textEl = document.getElementById("congratsText");
   // 続けて押されたときも、最初から出し直す
@@ -906,33 +936,31 @@ function celebrate(){
   congratsTimer = setTimeout(close, 4000);
 }
 
-/* 0点になるポケモンが出たときの絵。settings.js の zero.images を順番に切り替えて、2周で閉じる。
-   最後は最後の1枚で終わる。タップでもすぐ閉じる */
-const KARAKARA_STEP = Math.round((S.zero.seconds || 0.8) * 1000);   // 1枚を見せる時間（ミリ秒）
-const KARAKARA_FRAMES = (S.zero.images || []).filter(x => x);
-// 切り替えのたびに読み込み待ちでちらつかないよう、先に読み込んでおく
-if(KARAKARA) KARAKARA_FRAMES.forEach(src => { new Image().src = src; });
+/* 絵を画面に大きく出す（0点のポケモン・settings.js の popups で使う）。
+   frames を順番に切り替えて、rounds 周したら閉じる。最後は最後の1枚で終わる。タップでもすぐ閉じる */
 let karakaraTimer = null;
 let karakaraFrameTimer = null;
-function karakaraShock(){
+function picShow(frames, step, rounds, full){
+  if(!frames.length) return;   // 絵がないときは、何も出さない
   const box = document.getElementById("karakaraShow");
   const img = document.getElementById("karakaraImg");
   clearTimeout(karakaraTimer);
   clearInterval(karakaraFrameTimer);
   box.classList.remove("out");
+  box.classList.toggle("full", !!full);
   box.hidden = true;
   void box.offsetWidth;   // アニメーションをやり直させるためのおまじない
   box.hidden = false;
 
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){
-    img.src = KARAKARA_FRAMES[KARAKARA_FRAMES.length - 1];   // 「動きを減らす」設定では最後の1枚だけ
+    img.src = frames[frames.length - 1];   // 「動きを減らす」設定では最後の1枚だけ
   }else{
     let i = 0;
-    img.src = KARAKARA_FRAMES[0];
-    karakaraFrameTimer = setInterval(()=>{
-      i = (i + 1) % KARAKARA_FRAMES.length;
-      img.src = KARAKARA_FRAMES[i];
-    }, KARAKARA_STEP);
+    img.src = frames[0];
+    if(frames.length > 1) karakaraFrameTimer = setInterval(()=>{
+      i = (i + 1) % frames.length;
+      img.src = frames[i];
+    }, step);
   }
 
   const close = ()=>{
@@ -942,11 +970,36 @@ function karakaraShock(){
   };
   box.onclick = ()=>{ clearTimeout(karakaraTimer); close(); };
   // 1枚目に戻る直前に閉じる（ぴったりだと、消える途中で1枚目が見えてしまう）
-  karakaraTimer = setTimeout(close, KARAKARA_STEP * KARAKARA_FRAMES.length * 2 - 100);
+  karakaraTimer = setTimeout(close, step * frames.length * rounds - 100);
+}
+
+/* 0点になるポケモンが出たときの絵。settings.js の zero.images を2周見せる */
+const KARAKARA_STEP = Math.round((S.zero.seconds || 0.8) * 1000);   // 1枚を見せる時間（ミリ秒）
+const KARAKARA_FRAMES = (S.zero.images || []).filter(x => x);
+// 切り替えのたびに読み込み待ちでちらつかないよう、先に読み込んでおく
+if(KARAKARA) KARAKARA_FRAMES.forEach(src => { new Image().src = src; });
+function karakaraShock(){ picShow(KARAKARA_FRAMES, KARAKARA_STEP, 2, S.zero.full); }
+
+/* 出たら絵を出すポケモン（settings.js の popups）。点数は変えない */
+const POPUPS = {};
+(S.popups || []).forEach(p => {
+  const frames = (p.images || []).filter(x => x);
+  if(!p.name || !frames.length) return;
+  frames.forEach(src => { new Image().src = src; });   // 先に読み込んでおく
+  POPUPS[p.name] = { frames, step:Math.round((p.seconds || 0.8) * 1000), rounds:p.rounds || 1, full:!!p.full };
+});
+function popupShow(name){
+  const p = POPUPS[name];
+  if(p) picShow(p.frames, p.step, p.rounds, p.full);
+}
+function popupMs(name){
+  const p = POPUPS[name];
+  return p ? p.step * p.frames.length * p.rounds : 0;
 }
 
 /* 最終日に初めてポケモンを入れたときの「イベントおつかれさまでした！」。タップするまで出しておく */
 function otsukareShow(){
+  if(!S.finale.image && !S.finale.big) return;   // 絵も文字もないときは、何も出さない
   const box = document.getElementById("otsukare");
   box.classList.remove("out");
   box.hidden = false;

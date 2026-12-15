@@ -8,3 +8,6 @@ desktop.ini
 
 # 部品置き場
 node_modules/
+
+.vercel
+.env*

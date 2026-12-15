@@ -1,0 +1,14 @@
+# Vercel に送るファイルを決める（ここに書いたものは公開されない）
+# まず全部を送らない設定にして、「!」を付けたものだけ送る
+/*
+!index.html
+!settings.js
+!icon.png
+!ogp.png
+!pokemon-left.png
+!pokemon-right.png
+!organizer.html
+!deri.jpg
+!myu1.jpg
+!myu2.jpg
+!horitama.jpg
