@@ -2120,6 +2120,18 @@ function refresh(){
   document.getElementById("bestVal").textContent = best
     ? "DAY" + best.day + "-" + bestMarks[best.index] + " " + best.total + "点"
     : "まだ記録がありません";
+  const bestImg = document.getElementById("bestImg");
+  const normalBestImage = S.images.left;
+  const shinyBestImage = S.images.leftShiny || "pokemon-left-shiny.png";
+  const hasShiny = !!best && best.slot.mons.some(m => m.name && m.shiny);
+  const bestImage = hasShiny ? shinyBestImage : normalBestImage;
+  if(bestImg.getAttribute("src") !== bestImage){
+    bestImg.onerror = () => {
+      bestImg.onerror = null;
+      if(normalBestImage) bestImg.src = normalBestImage;
+    };
+    if(bestImage) bestImg.src = bestImage;
+  }
   const bestName = document.getElementById("bestName");
   bestName.textContent = best ? best.slot.label.trim() : "";
   bestName.hidden = !bestName.textContent;
