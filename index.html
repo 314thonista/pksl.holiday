@@ -1928,7 +1928,7 @@ function buildSlot(dayData, slotIndex){
   imgBtn.innerHTML = "<svg class=\"ui-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h5l2-3h4l2 3h5v14H3z\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/></svg><span>投稿用画像を作る</span>";
   imgBtn.disabled = true;
   const txtBtn = document.createElement("button");
-  txtBtn.innerHTML = "<svg class=\"ui-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"5\" width=\"14\" height=\"16\" rx=\"2\"/><rect x=\"9\" y=\"2\" width=\"6\" height=\"5\" rx=\"1\"/></svg><span>投稿文をコピー</span>";
+  txtBtn.innerHTML = "<svg class=\"ui-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/></svg><span>投稿文をコピー</span>";
   const postText = document.createElement("textarea");
   postText.className = "post-text";
   postText.hidden = true;
@@ -2229,7 +2229,7 @@ function refresh(){
     v.scopeInput.closest(".scope-box").classList.toggle("locked", locked);
     v.scopeNote.textContent = v.slot.scope ? "(期間中1回のみ・使用中)"
                             : locked       ? "(他のリサーチで使用済み)"
-                            : "";
+                            : "(期間中1回のみ)";
 
     // ベストスコア候補(空の枠は対象外)
     const hasMon = v.slot.mons.some(m => m.name);
