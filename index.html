@@ -820,13 +820,12 @@ button:has(>.ui-icon){justify-content:center}
 .scope-box label{color:var(--accent)}
 .scope-box .scope-info{color:var(--sub)}
 
-.sticky-head .best::after{content:none}
+
 .best-copy{min-width:0;position:relative}
 .best-copy .ttl{position:relative;width:max-content;max-width:100%}
-.best-copy .ttl{padding-inline:23px}
-.best-copy .ttl::before,.best-copy .ttl::after{content:"";position:absolute;top:50%;width:20px;height:100%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2080%22%20fill%3D%22%23f6d58a%22%20stroke%3D%22%23f6d58a%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M43%2076Q2%2060%2013%207%22%20fill%3D%22none%22%2F%3E%3Cg%20transform%3D%22translate(12%2017)%20rotate(-12)%22%3E%3Cpath%20d%3D%22M0%200Q-13%20-2%20-10%20-17Q1%20-12%200%200Z%22%2F%3E%3Cpath%20d%3D%22M0%200Q13%20-4%2012%20-17Q1%20-12%200%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(10%2029)%20rotate(-24)%22%3E%3Cpath%20d%3D%22M0%200Q-13%20-2%20-10%20-17Q1%20-12%200%200Z%22%2F%3E%3Cpath%20d%3D%22M0%200Q13%20-4%2012%20-17Q1%20-12%200%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(13%2041)%20rotate(-36)%22%3E%3Cpath%20d%3D%22M0%200Q-13%20-2%20-10%20-17Q1%20-12%200%200Z%22%2F%3E%3Cpath%20d%3D%22M0%200Q13%20-4%2012%20-17Q1%20-12%200%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(19%2053)%20rotate(-48)%22%3E%3Cpath%20d%3D%22M0%200Q-13%20-2%20-10%20-17Q1%20-12%200%200Z%22%2F%3E%3Cpath%20d%3D%22M0%200Q13%20-4%2012%20-17Q1%20-12%200%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(28%2064)%20rotate(-60)%22%3E%3Cpath%20d%3D%22M0%200Q-13%20-2%20-10%20-17Q1%20-12%200%200Z%22%2F%3E%3Cpath%20d%3D%22M0%200Q13%20-4%2012%20-17Q1%20-12%200%200Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M13%2013Q5%205%2015%200Q21%208%2013%2013Z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;pointer-events:none}
-.best-copy .ttl::before{left:0;transform:translateY(-50%)}
-.best-copy .ttl::after{right:0;transform:translateY(-50%) scaleX(-1)}
+.best-copy .ttl{display:flex;align-items:center;gap:4px;opacity:1}
+.best-copy .best-laurel{width:14px;height:23px;flex:none;display:block}
+.best-copy .best-laurel:last-child{transform:scaleX(-1)}
 
 </style>
 
@@ -868,7 +867,7 @@ button:has(>.ui-icon){justify-content:center}
   <div class="best">
     <img id="bestImg" alt="">
     <div class="best-copy">
-      <div class="ttl">ベストスコア</div>
+      <div class="ttl"><svg class="best-laurel" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 80" fill="#f6d58a" stroke="#f6d58a" stroke-width="1.5" stroke-linejoin="round"><path d="M43 76Q2 60 13 7" fill="none"/><g transform="translate(12 17) rotate(-12)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(10 29) rotate(-24)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(13 41) rotate(-36)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(19 53) rotate(-48)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(28 64) rotate(-60)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><path d="M13 13Q5 5 15 0Q21 8 13 13Z"/></svg><span>ベストスコア</span><svg class="best-laurel" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 80" fill="#f6d58a" stroke="#f6d58a" stroke-width="1.5" stroke-linejoin="round"><path d="M43 76Q2 60 13 7" fill="none"/><g transform="translate(12 17) rotate(-12)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(10 29) rotate(-24)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(13 41) rotate(-36)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(19 53) rotate(-48)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(28 64) rotate(-60)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><path d="M13 13Q5 5 15 0Q21 8 13 13Z"/></svg></div>
       <div class="val" id="bestVal">まだ記録がありません</div>
       <div class="best-name" id="bestName" hidden></div>
     </div>
