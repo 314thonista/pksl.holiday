@@ -818,6 +818,10 @@ button:has(>.ui-icon){justify-content:center}
 #guideMenu .guide-body h3{display:flex;align-items:center;gap:8px}
 #guideMenu .guide-body b .ui-icon{vertical-align:-.18em}
 .scope-box label{color:var(--accent)}
+.scope-box{display:grid;grid-template-columns:max-content 1fr;align-items:center;column-gap:6px;row-gap:2px}
+.scope-box .scope-info{justify-self:start;color:var(--accent)}
+.scope-box .scope-note{grid-column:1/-1;margin-left:24px}
+.scope-box .scope-tip{grid-column:1/-1}
 </style>
 
 </head>
