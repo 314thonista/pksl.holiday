@@ -826,6 +826,8 @@ button:has(>.ui-icon){justify-content:center}
 .best-copy .ttl{display:flex;align-items:center;gap:4px;opacity:1;width:max-content;max-width:100%}
 .best-copy .best-laurel{width:16px;height:25px;flex:none;display:block;overflow:visible}
 .best-copy .best-laurel:last-child{transform:scaleX(-1)}
+/* Ice Crystals: https://www.svgrepo.com/svg/174882/ice-crystals/ — SVG Repo License */
+.ice-crystals-icon{background:currentColor;-webkit-mask:url("https://www.svgrepo.com/download/174882/ice-crystals.svg") center/contain no-repeat;mask:url("https://www.svgrepo.com/download/174882/ice-crystals.svg") center/contain no-repeat}
 </style>
 
 </head>
@@ -896,7 +898,7 @@ button:has(>.ui-icon){justify-content:center}
       <li>リサーチの「<b>+ポケモンを追加</b>」を押す → ポケモンのボタンが並びます</li>
       <li>出たポケモンのボタンを押す。<b>2体なら2回</b>押します(緑=加点、赤=減点)</li>
       <li>色違いがいたら、その行の「<b>★色違い</b>」を押す(点数が2倍)</li>
-      <li class="scope-only"><span class="scope-name"></span>を使ったら「<b><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v8"/></svg> <span class="scope-name"></span>を使う</b>」にチェック。イベント中<b>1回だけ</b>です</li>
+      <li class="scope-only"><span class="scope-name"></span>を使ったら「<b><span class="ui-icon ice-crystals-icon" aria-hidden="true"></span> <span class="scope-name"></span>を使う</b>」にチェック。イベント中<b>1回だけ</b>です</li>
     </ol>
     <p>点数と内訳は自動で計算されます。いちばん高い点数は、画面上の「★ ベストスコア」にいつも出ています。まちがえたポケモンは「✕」で消せます。</p>
 
@@ -1862,7 +1864,7 @@ function buildSlot(dayData, slotIndex){
   const scopeNote = document.createElement("span");
   scopeNote.className = "scope-note";
   scopeLabel.appendChild(scopeInput);
-  scopeLabel.insertAdjacentHTML("beforeend","<svg class=\"ui-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v8\"/></svg>");
+  scopeLabel.insertAdjacentHTML("beforeend","<span class=\"ui-icon ice-crystals-icon\" aria-hidden=\"true\"></span>");
   scopeLabel.append(S.scopeName + "を使う");
   const scopeInfo = document.createElement("button");
   scopeInfo.type = "button";
