@@ -716,6 +716,11 @@ html{scroll-padding-top:var(--sticky-height,120px)}
 #days.day-swiping{overflow:hidden}
 #days .day-swipe-current{position:relative;will-change:transform}
 #days .day-swipe-neighbor{position:absolute;top:0;left:0;width:100%;box-sizing:border-box;will-change:transform;pointer-events:none}
+/* DAY selection indicator follows the same swipe progress as the content. */
+.day-nav{position:relative}
+.day-nav.day-indicator-active button[aria-pressed="true"]{border-bottom-color:transparent}
+.day-swipe-indicator{position:absolute;bottom:0;left:0;height:3px;background:#fff;z-index:5;pointer-events:none;will-change:transform,width,opacity}
+.day-swipe-indicator[hidden]{display:none}
 </style>
 
 </head>
@@ -1239,7 +1244,48 @@ function daySwipeBlocked(){
   return !!document.querySelector(".palette:not([hidden]), .post-overlay:not([hidden]), .congrats:not([hidden]), .otsukare:not([hidden])");
 }
 
+function dayIndicatorRect(day){
+  const b = dayNav.querySelector('button[data-page="' + day + '"]');
+  const nav = dayNav.getBoundingClientRect();
+  const rect = b.getBoundingClientRect();
+  return {x:rect.left-nav.left,w:rect.width};
+}
+
+function paintDayIndicator(g, progress, duration = 0){
+  if(!g.indicators){
+    g.indicators = [0,1].map(() => {
+      const el = document.createElement("span");
+      el.className = "day-swipe-indicator";
+      el.setAttribute("aria-hidden","true");
+      dayNav.appendChild(el);
+      return el;
+    });
+    dayNav.classList.add("day-indicator-active");
+  }
+  const a = dayIndicatorRect(g.day);
+  const b = dayIndicatorRect(g.next);
+  const wrap = Math.abs(g.day-g.next)>1;
+  const [first,second] = g.indicators;
+  for(const el of g.indicators){
+    el.style.transition = duration ? "transform "+duration+"ms ease-out,width "+duration+"ms ease-out,opacity "+duration+"ms ease-out" : "none";
+  }
+  function place(el,x,w,opacity){
+    el.style.transform = "translate3d("+x+"px,0,0)";
+    el.style.width = w+"px";
+    el.style.opacity = opacity;
+  }
+  if(wrap){
+    place(first,a.x,a.w,1-progress);
+    place(second,b.x,b.w,progress);
+  }else{
+    place(first,a.x+(b.x-a.x)*progress,a.w+(b.w-a.w)*progress,1);
+    place(second,b.x,b.w,0);
+  }
+}
+
 function resetDayDrag(g){
+  if(g.indicators) g.indicators.forEach(el => el.remove());
+  dayNav.classList.remove("day-indicator-active");
   for(const el of [g.current, g.neighbor]){
     if(!el) continue;
     el.classList.remove("day-swipe-current", "day-swipe-neighbor");
@@ -1275,6 +1321,7 @@ function moveDayDrag(g, dx){
   g.dx = Math.max(-g.width, Math.min(g.width, dx));
   g.current.style.transform = "translate3d(" + g.dx + "px,0,0)";
   g.neighbor.style.transform = "translate3d(" + (g.dx + direction * g.width) + "px,0,0)";
+  paintDayIndicator(g, Math.abs(g.dx)/g.width);
 }
 
 function finishDayDrag(commit){
@@ -1290,6 +1337,7 @@ function finishDayDrag(commit){
   }
   g.current.style.transform = "translate3d(" + target + "px,0,0)";
   g.neighbor.style.transform = "translate3d(" + (target + g.direction * g.width) + "px,0,0)";
+  paintDayIndicator(g, commit ? 1 : 0, duration);
   setTimeout(() => {
     resetDayDrag(g);
     if(commit && selectedDay === g.day) selectPage(g.next);
@@ -2199,7 +2247,7 @@ async function makeImage(view){
 
   const img = await loadImage(src);
 
-  const day = "DAY" + view.day + " " + SLOT_MARK[view.index];
+  const day = "DAY" + view.day + "-" + ["①","②","③","④"][view.index];
   const tag = S.hashtag;
   const scopeLabel = "スコープ使用";
   const scoreText = view.total + "点";
