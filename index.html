@@ -818,10 +818,11 @@ button:has(>.ui-icon){justify-content:center}
 #guideMenu .guide-body h3{display:flex;align-items:center;gap:8px}
 #guideMenu .guide-body b .ui-icon{vertical-align:-.18em}
 .scope-box label{color:var(--accent)}
-.scope-box{display:grid;grid-template-columns:max-content 1fr;align-items:center;column-gap:6px;row-gap:2px}
-.scope-box .scope-info{justify-self:start;color:var(--accent)}
-.scope-box .scope-note{grid-column:1/-1;margin-left:24px}
-.scope-box .scope-tip{grid-column:1/-1}
+.scope-box .scope-info{color:var(--sub)}
+.sticky-head .best{padding-left:44px;padding-right:44px}
+.sticky-head .best::before,.sticky-head .best::after{content:"";position:absolute;top:50%;width:32px;height:62px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2080%22%20fill%3D%22%23f6d58a%22%20stroke%3D%22%23f6d58a%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M43%2076Q2%2060%2013%207%22%20fill%3D%22none%22%2F%3E%3Cg%20transform%3D%22translate(12%2017)%20rotate(-12)%22%3E%3Cpath%20d%3D%22M0%200Q-13%20-2%20-10%20-17Q1%20-12%200%200Z%22%2F%3E%3Cpath%20d%3D%22M0%200Q13%20-4%2012%20-17Q1%20-12%200%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(10%2029)%20rotate(-24)%22%3E%3Cpath%20d%3D%22M0%200Q-13%20-2%20-10%20-17Q1%20-12%200%200Z%22%2F%3E%3Cpath%20d%3D%22M0%200Q13%20-4%2012%20-17Q1%20-12%200%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(13%2041)%20rotate(-36)%22%3E%3Cpath%20d%3D%22M0%200Q-13%20-2%20-10%20-17Q1%20-12%200%200Z%22%2F%3E%3Cpath%20d%3D%22M0%200Q13%20-4%2012%20-17Q1%20-12%200%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(19%2053)%20rotate(-48)%22%3E%3Cpath%20d%3D%22M0%200Q-13%20-2%20-10%20-17Q1%20-12%200%200Z%22%2F%3E%3Cpath%20d%3D%22M0%200Q13%20-4%2012%20-17Q1%20-12%200%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(28%2064)%20rotate(-60)%22%3E%3Cpath%20d%3D%22M0%200Q-13%20-2%20-10%20-17Q1%20-12%200%200Z%22%2F%3E%3Cpath%20d%3D%22M0%200Q13%20-4%2012%20-17Q1%20-12%200%200Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M13%2013Q5%205%2015%200Q21%208%2013%2013Z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;pointer-events:none}
+.sticky-head .best::before{left:6px;transform:translateY(-50%)}
+.sticky-head .best::after{right:6px;transform:translateY(-50%) scaleX(-1)}
 </style>
 
 </head>
