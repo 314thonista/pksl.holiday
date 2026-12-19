@@ -483,7 +483,7 @@ html{scroll-padding-top:var(--sticky-height,120px)}
 .day-nav button[data-page]:not(.menu-tab){position:relative;isolation:isolate}
 
 .day-nav button.ice-used::after{
-  content:"🧊";position:absolute;top:0;right:0;
+  content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22ui-icon%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23416b91%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22m12%203%209%205v8l-9%205-9-5V8zM3%208l9%205%209-5m-9%205v8%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;position:absolute;top:0;right:0;
   font-size:9px;line-height:1;z-index:1;pointer-events:none;
 }
 #researchScore.unrecorded{color:var(--sub)}
@@ -758,7 +758,7 @@ html{scroll-padding-top:var(--sticky-height,120px)}
 #days .slot{border:1px solid #d5e4ef;border-radius:19px;padding:13px 12px;box-shadow:0 3px 12px #254a7010}
 .sticky-head{box-shadow:0 3px 12px #24476a19;border-radius:0 0 17px 17px}
 .sticky-head .best{position:relative;overflow:hidden}
-.sticky-head .best::after{content:"❄";position:absolute;right:14px;top:0;font-size:76px;line-height:1.2;color:#ffffff15;pointer-events:none}
+.sticky-head .best::after{content:"";position:absolute;right:14px;top:0;width:76px;height:76px;opacity:.08;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22ui-icon%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M12%202v20M3.34%207l17.32%2010M3.34%2017%2020.66%207M9%204l3%203%203-3M9%2020l3-3%203%203M4%2010l4-1-1-4m13%209-4%201%201%204M4%2014l4%201-1%204m13-9-4-1%201-4%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;pointer-events:none}
 .best img{filter:drop-shadow(0 2px 3px #16365135);height:48px}
 .best .val{font-size:1.23em}
 .day-swipe-indicator{height:3px;border-radius:4px}
@@ -807,6 +807,12 @@ button:not(:disabled):active{filter:brightness(.97)}
 .photo-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:72px;padding:8px 2px;font-size:clamp(10px,2.8vw,13px);line-height:1.3;color:var(--accent);background:#f4faff;border-color:#c8ddeb}
 
 .photo-actions button svg{width:23px;height:23px;flex:none;color:#416b91}
+.ui-icon{width:1.15em;height:1.15em;flex:none;vertical-align:middle;display:inline-block}
+button:has(>.ui-icon),.scope-box label,.player label,#guideMenu .guide-row>span:first-child,#guideMenu h3:has(>.ui-icon){display:flex;align-items:center;gap:6px}
+button:has(>.ui-icon){justify-content:center}
+#guideMenu .guide-row>span:first-child{min-width:0}
+.photo-actions button{min-height:76px}
+.photo-actions button span{display:flex;align-items:center;justify-content:center;min-height:2.6em;text-align:center}
 </style>
 
 </head>
@@ -1843,7 +1849,8 @@ function buildSlot(dayData, slotIndex){
   const scopeNote = document.createElement("span");
   scopeNote.className = "scope-note";
   scopeLabel.appendChild(scopeInput);
-  scopeLabel.append("🧊 " + S.scopeName + "を使う");
+  scopeLabel.insertAdjacentHTML("beforeend","<svg class=\"ui-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v8\"/></svg>");
+  scopeLabel.append(S.scopeName + "を使う");
   const scopeInfo = document.createElement("button");
   scopeInfo.type = "button";
   scopeInfo.className = "scope-info";
@@ -1914,10 +1921,10 @@ function buildSlot(dayData, slotIndex){
   photoEl.className = "photo";
   photoEl.hidden = true;
   const imgBtn = document.createElement("button");
-  imgBtn.textContent = "📷 投稿用画像を作る";
+  imgBtn.innerHTML = "<svg class=\"ui-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h5l2-3h4l2 3h5v14H3z\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/></svg><span>投稿用画像を作る</span>";
   imgBtn.disabled = true;
   const txtBtn = document.createElement("button");
-  txtBtn.textContent = "📋 投稿文をコピー";
+  txtBtn.innerHTML = "<svg class=\"ui-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"5\" width=\"14\" height=\"16\" rx=\"2\"/><rect x=\"9\" y=\"2\" width=\"6\" height=\"5\" rx=\"1\"/></svg><span>投稿文をコピー</span>";
   const postText = document.createElement("textarea");
   postText.className = "post-text";
   postText.hidden = true;
@@ -1980,7 +1987,7 @@ function buildSlot(dayData, slotIndex){
   resultImg.alt = "投稿用画像";
   const shareBtn = document.createElement("button");
   shareBtn.className = "share";
-  shareBtn.textContent = "📤 保存・共有する";
+  shareBtn.innerHTML = "<svg class=\"ui-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6\"/></svg><span>保存・共有する</span>";
   const dlLink = document.createElement("a");
   dlLink.textContent = "ファイルとしてダウンロード";
   const resultRow = document.createElement("div");
@@ -1993,7 +2000,7 @@ function buildSlot(dayData, slotIndex){
   // スコアの提出(主催者の Googleフォームを、点数などを入れた状態で開く)
   const submitBtn = document.createElement("button");
   submitBtn.className = "submit";
-  submitBtn.textContent = "🏆 スコアを提出";
+  submitBtn.innerHTML = "<svg class=\"ui-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 21h8m-4-4v4M7 4h10v7a5 5 0 0 1-10 0zM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4\"/></svg><span>スコアを提出</span>";
   const submitNote = document.createElement("div");
   submitNote.className = "note";
   submitNote.textContent = "X に投稿したあとに押してください。フォームには投稿のURLを貼ってから送信します。";
@@ -2525,7 +2532,7 @@ if(isInAppBrowser()){
   urlBox.value = pageUrl;
   const copyBtn = document.getElementById("copyUrl");
   copyBtn.onclick = ()=>{
-    const done = ()=>{ copyBtn.textContent = "✅ コピーしました"; };
+    const done = ()=>{ copyBtn.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>コピーしました</span>'; };
     // コピーできないときは、URLの欄を出して長押しでコピーしてもらう
     const fallback = ()=>{
       urlBox.hidden = false;
