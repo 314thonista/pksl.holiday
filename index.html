@@ -711,6 +711,11 @@ html{scroll-padding-top:var(--sticky-height,120px)}
   border-color:#dc3545;
   box-shadow:0 0 0 1px #dc3545;
 }
+/* Horizontal DAY paging; keep the document's vertical scroll intact. */
+#days, #stickyHead{touch-action:pan-y pinch-zoom}
+#days.day-swiping{overflow:hidden}
+#days .day-swipe-current{position:relative;will-change:transform}
+#days .day-swipe-neighbor{position:absolute;top:0;left:0;width:100%;box-sizing:border-box;will-change:transform;pointer-events:none}
 </style>
 
 </head>
@@ -1225,50 +1230,122 @@ function selectPage(page, scroll = true){
   }
 }
 
-let swipeStartX = 0;
-let swipeStartY = 0;
-let swipeEnabled = false;
+// DAY swipe: follow the finger, then settle to the next page or back.
+let dayDrag = null;
+let daySettling = false;
+let suppressDayClickUntil = 0;
+
+function daySwipeBlocked(){
+  return !!document.querySelector(".palette:not([hidden]), .post-overlay:not([hidden]), .congrats:not([hidden]), .otsukare:not([hidden])");
+}
+
+function resetDayDrag(g){
+  for(const el of [g.current, g.neighbor]){
+    if(!el) continue;
+    el.classList.remove("day-swipe-current", "day-swipe-neighbor");
+    el.style.removeProperty("transform");
+    el.style.removeProperty("transition");
+  }
+  if(g.neighbor) g.neighbor.hidden = true;
+  daysEl.classList.remove("day-swiping");
+}
+
+function showDayNeighbor(g, direction){
+  if(g.direction === direction) return;
+  if(g.neighbor){
+    g.neighbor.hidden = true;
+    g.neighbor.classList.remove("day-swipe-neighbor");
+    g.neighbor.style.removeProperty("transform");
+  }
+  g.direction = direction;
+  g.next = (g.day - 1 + direction + DAYS) % DAYS + 1;
+  const d = state.days.find(d => d.day === g.next);
+  g.neighbor = d._el;
+  const index = selectedSlots[g.next] || 0;
+  g.neighbor.querySelectorAll(".slot").forEach((el, i) => {
+    el.hidden = i !== index;
+  });
+  g.neighbor.classList.add("day-swipe-neighbor");
+  g.neighbor.hidden = false;
+}
+
+function moveDayDrag(g, dx){
+  const direction = dx <= 0 ? 1 : -1;
+  showDayNeighbor(g, direction);
+  g.dx = Math.max(-g.width, Math.min(g.width, dx));
+  g.current.style.transform = "translate3d(" + g.dx + "px,0,0)";
+  g.neighbor.style.transform = "translate3d(" + (g.dx + direction * g.width) + "px,0,0)";
+}
+
+function finishDayDrag(commit){
+  const g = dayDrag;
+  dayDrag = null;
+  if(!g || !g.active) return;
+  daySettling = true;
+  suppressDayClickUntil = Date.now() + 400;
+  const target = commit ? -g.direction * g.width : 0;
+  const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220;
+  for(const el of [g.current, g.neighbor]){
+    el.style.transition = "transform " + duration + "ms ease-out";
+  }
+  g.current.style.transform = "translate3d(" + target + "px,0,0)";
+  g.neighbor.style.transform = "translate3d(" + (target + g.direction * g.width) + "px,0,0)";
+  setTimeout(() => {
+    resetDayDrag(g);
+    if(commit && selectedDay === g.day) selectPage(g.next);
+    daySettling = false;
+  }, duration + 20);
+}
 
 document.addEventListener("touchstart", e => {
-  swipeEnabled = false;
-
-  if(e.touches.length !== 1) return;
-  if(document.querySelector(".palette:not([hidden]), .post-overlay:not([hidden])")) return;
+  if(daySettling || dayDrag || e.touches.length !== 1 || selectedDay === "menu" || daySwipeBlocked()) return;
   if(e.target.closest("input, textarea, select, [contenteditable]")) return;
+  if(!e.target.closest("#days, #stickyHead")) return;
+  const d = state.days.find(d => d.day === selectedDay);
+  if(!d) return;
+  const t = e.touches[0];
+  dayDrag = {day:selectedDay, current:d._el, x:t.clientX, y:t.clientY,
+    width:daysEl.getBoundingClientRect().width + 20, active:false, dx:0};
+}, {passive:true});
 
-  swipeStartX = e.touches[0].clientX;
-  swipeStartY = e.touches[0].clientY;
-  swipeEnabled = true;
-}, { passive: true });
+document.addEventListener("touchmove", e => {
+  const g = dayDrag;
+  if(!g) return;
+  if(e.touches.length !== 1 || daySwipeBlocked() || selectedDay !== g.day){
+    finishDayDrag(false);
+    return;
+  }
+  const t = e.touches[0];
+  const dx = t.clientX - g.x;
+  const dy = t.clientY - g.y;
+  if(!g.active){
+    if(Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+    if(Math.abs(dx) < Math.abs(dy) * 1.5 || !e.cancelable){
+      dayDrag = null;
+      return;
+    }
+    g.active = true;
+    daysEl.classList.add("day-swiping");
+    g.current.classList.add("day-swipe-current");
+  }
+  if(e.cancelable) e.preventDefault();
+  moveDayDrag(g, dx);
+}, {passive:false});
 
-document.addEventListener("touchend", e => {
-  if(!swipeEnabled) return;
-  swipeEnabled = false;
+document.addEventListener("touchend", () => {
+  const g = dayDrag;
+  finishDayDrag(!!g && g.active && Math.abs(g.dx) >= Math.min(60, g.width * .2));
+}, {passive:true});
 
-  if(document.querySelector(".palette:not([hidden]), .post-overlay:not([hidden])")) return;
-
-  const dx = e.changedTouches[0].clientX - swipeStartX;
-  const dy = e.changedTouches[0].clientY - swipeStartY;
-
-  if(Math.abs(dx) < 60) return;
-  if(Math.abs(dx) < Math.abs(dy) * 1.5) return;
-
-  const selected = dayNav.querySelector(
-    'button[aria-pressed="true"]'
-  );
-
-  if(!selected || selected.dataset.page === "menu") return;
-
-  const current = Number(selected.dataset.page);
-  const direction = dx < 0 ? 1 : -1;
-  const next = (current - 1 + direction + DAYS) % DAYS + 1;
-
-  selectPage(next);
-}, { passive: true });
-
-document.addEventListener("touchcancel", () => {
-  swipeEnabled = false;
-});
+document.addEventListener("touchcancel", () => finishDayDrag(false), {passive:true});
+document.addEventListener("click", e => {
+  if(daySettling || Date.now() < suppressDayClickUntil){
+    if(e.target.closest("#days, #stickyHead")){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }
+}, true);
 
 function buildDayNav(){
   dayNav.querySelectorAll("button").forEach(b => b.remove());
