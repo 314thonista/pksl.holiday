@@ -647,6 +647,19 @@ html{scroll-padding-top:var(--sticky-height,120px)}
   background-position:center;
   background-size:contain;
 }
+.day-nav button[data-page]:not(.menu-tab).recorded-day.shiny-day{
+  background-image:none;
+}
+.day-nav button[data-page]:not(.menu-tab).recorded-day.shiny-day::before{
+  content:"";
+  position:absolute;
+  inset:0 0 3px;
+  z-index:-1;
+  pointer-events:none;
+  background-color:#fff3c4;
+  -webkit-mask:url("crystal.png") center / contain no-repeat;
+  mask:url("crystal.png") center / contain no-repeat;
+}
 .day-nav button[aria-pressed="true"]{
   border-bottom-color:#fff;
 }
@@ -1213,6 +1226,7 @@ function updateDayTabColors(){
     const d = state.days.find(d => d.day === Number(b.dataset.page));
     const recorded = !!d && d.slots.some(s => s.mons.some(m => m.name));
     b.classList.toggle("recorded-day", recorded);
+    b.classList.toggle("shiny-day", !!d && d.slots.some(s => s.mons.some(m => m.name && m.shiny)));
     b.classList.toggle("ice-used", !!d && S.useScope && d.slots.some(s => s.scope));
   });
 }
