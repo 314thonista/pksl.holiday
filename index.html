@@ -822,6 +822,10 @@ button:has(>.ui-icon){justify-content:center}
 
 
 
+.best-copy{min-width:0;position:relative}
+.best-copy .ttl{display:flex;align-items:center;gap:4px;opacity:1;width:max-content;max-width:100%}
+.best-copy .best-laurel{width:16px;height:25px;flex:none;display:block;overflow:visible}
+.best-copy .best-laurel:last-child{transform:scaleX(-1)}
 </style>
 
 </head>
@@ -861,8 +865,8 @@ button:has(>.ui-icon){justify-content:center}
 <div class="sticky-head" id="stickyHead">
   <div class="best">
     <img id="bestImg" alt="">
-    <div>
-      <div class="ttl">★ ベストスコア</div>
+    <div class="best-copy">
+      <div class="ttl"><svg class="best-laurel" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-10 -12 64 96" fill="#f6d58a" stroke="#f6d58a" stroke-width="1.5" stroke-linejoin="round"><path d="M43 76Q2 60 13 7" fill="none"/><g transform="translate(12 17) rotate(-12)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(10 29) rotate(-24)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(13 41) rotate(-36)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(19 53) rotate(-48)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(28 64) rotate(-60)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><path d="M13 13Q5 5 15 0Q21 8 13 13Z"/></svg><span>ベストスコア</span><svg class="best-laurel" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-10 -12 64 96" fill="#f6d58a" stroke="#f6d58a" stroke-width="1.5" stroke-linejoin="round"><path d="M43 76Q2 60 13 7" fill="none"/><g transform="translate(12 17) rotate(-12)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(10 29) rotate(-24)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(13 41) rotate(-36)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(19 53) rotate(-48)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><g transform="translate(28 64) rotate(-60)"><path d="M0 0Q-13 -2 -10 -17Q1 -12 0 0Z"/><path d="M0 0Q13 -4 12 -17Q1 -12 0 0Z"/></g><path d="M13 13Q5 5 15 0Q21 8 13 13Z"/></svg></div>
       <div class="val" id="bestVal">まだ記録がありません</div>
       <div class="best-name" id="bestName" hidden></div>
     </div>
