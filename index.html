@@ -753,6 +753,50 @@ html{scroll-padding-top:var(--sticky-height,120px)}
 #guideBack{margin:10px 12px;background:var(--soft);color:var(--accent)}
 #guideMenu [hidden]{display:none!important}
 #organizerMenu .guide-row{box-sizing:border-box;text-decoration:none;font-weight:700}
+
+/* Ice candy UI */
+#days .slot{border:1px solid #d5e4ef;border-radius:19px;padding:13px 12px;box-shadow:0 3px 12px #254a7010}
+.sticky-head{box-shadow:0 3px 12px #24476a19;border-radius:0 0 17px 17px}
+.sticky-head .best{position:relative;overflow:hidden}
+.sticky-head .best::after{content:"❄";position:absolute;right:14px;top:0;font-size:76px;line-height:1.2;color:#ffffff15;pointer-events:none}
+.best img{filter:drop-shadow(0 2px 3px #16365135);height:48px}
+.best .val{font-size:1.23em}
+.day-swipe-indicator{height:3px;border-radius:4px}
+.research-head{border-radius:0 0 16px 16px;padding:7px 11px}
+.research-tabs{gap:5px}
+.research-tabs button{border:0;border-radius:999px;padding:4px 10px}
+.research-tabs button+button::before{display:none}
+.research-tabs button[aria-pressed="true"]{background:#dcecf8;color:#23496c}
+#researchScore{background:#fff;border-radius:999px;padding:3px 9px;font-size:.92em}
+.label-input,.player input{border-radius:12px;padding:9px 11px}
+.mon{border-radius:13px;min-height:41px;padding:5px 5px 5px 11px}
+.mon .shiny{border-radius:999px}
+.add-pokemon-row button{border-radius:13px;min-height:43px}
+.scope-box{border-radius:12px;padding:6px 9px;background:#f3f8fc}
+.detail{border-radius:12px;padding:10px}
+.slot-divider{border-top-style:dashed}
+.photo-actions button,.post-actions button{border-radius:11px}
+.submit-row .submit{border-radius:13px}
+.player,#guideMenu,#organizerMenu{border-radius:17px;box-shadow:0 3px 9px #24476a0b}
+.guide-list-title{padding:10px 14px}
+#guideMenu .guide-row,#organizerMenu .guide-row{min-height:50px;font-weight:700}
+.pokemon-overlay .palette,.post-panel{border-radius:19px}
+.palette .grid button{border-radius:12px;min-height:46px}
+#guideBack{border-radius:999px}
+button:not(:disabled):active{filter:brightness(.97)}
+.sticky-head .best{background:linear-gradient(135deg,#24466b,#477da2)}
+.day-nav{background:#315c80;padding:0 4px 4px}
+.day-nav button,.day-nav .menu-tab{background-color:transparent;border-radius:8px}
+.day-nav button[aria-pressed="true"]{background-color:#ffffff25}
+.research-head{background:#edf7fc}
+#days .slot{background:linear-gradient(160deg,#fff,#f8fcff);border-color:#d0e7f3}
+.add-pokemon-row button{background:linear-gradient(#f5fcff,#dceff9);box-shadow:0 3px 0 #c6e1f0,inset 0 1px 0 #fff;border-color:#bed9eb}
+.mon{background:linear-gradient(#fff,#f4faff);border-color:#cfe4ef}
+.photo-actions button{background:#f4faff}
+.submit-row .submit{background:#c34b61;box-shadow:0 3px 0 #a03c50}
+.guide-list-title{background:linear-gradient(120deg,#e0f2fc,#f1f9ff)}
+.guide-row span:last-child{color:#6f9db8}
+.detail{background:#e6f4fc;border:1px solid #d6e9f5}
 </style>
 
 </head>
