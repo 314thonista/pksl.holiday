@@ -721,6 +721,71 @@ html{scroll-padding-top:var(--sticky-height,120px)}
 .day-nav.day-indicator-active button[aria-pressed="true"]{border-bottom-color:transparent}
 .day-swipe-indicator{position:absolute;bottom:0;left:0;height:3px;background:#fff;z-index:5;pointer-events:none;will-change:transform,width,opacity}
 .day-swipe-indicator[hidden]{display:none}
+
+/* Shiny activation: central flash, expanding halo, then scattered stars. */
+.mon .shiny{position:relative;overflow:visible}
+.mon .shiny:has(.shiny-burst){z-index:2}
+.shiny-burst{
+  position:absolute;left:50%;top:50%;width:0;height:0;
+  pointer-events:none;z-index:3;
+}
+.shiny-burst::before,.shiny-burst::after{
+  content:"";position:absolute;left:0;top:0;border-radius:50%;
+  pointer-events:none;
+}
+.shiny-burst::before{
+  width:70px;height:70px;
+  background:radial-gradient(circle,#fff 0%,#fff 15%,rgba(230,255,255,.96) 28%,rgba(130,229,255,.5) 48%,transparent 72%);
+  animation:shiny-flash 1.2s ease-out both;
+}
+.shiny-burst::after{
+  width:118px;height:118px;box-sizing:border-box;
+  border:1px solid rgba(255,246,169,.95);
+  background:radial-gradient(circle,transparent 45%,rgba(255,251,203,.15) 85%,rgba(255,249,170,.45) 100%);
+  box-shadow:0 0 10px rgba(255,244,161,.45),inset 0 0 12px rgba(255,255,216,.3);
+  animation:shiny-halo 1.2s ease-out both;
+}
+.shiny-burst .shiny-ray{
+  position:absolute;left:0;top:0;width:63px;height:2px;
+  transform-origin:0 50%;
+  background:linear-gradient(90deg,#fff,rgba(255,255,219,.8) 35%,transparent);
+  animation:shiny-ray 1.2s ease-out both;
+}
+.shiny-burst .shiny-star{
+  position:absolute;left:0;top:0;
+  width:var(--size);height:var(--size);
+  background:#fffbd0;
+  clip-path:polygon(50% 0%,61% 37%,100% 50%,61% 63%,50% 100%,39% 63%,0 50%,39% 37%);
+  animation:shiny-star 1.2s ease-out both;
+}
+.shiny-burst .shiny-star:nth-of-type(3n){background:#fff}
+@keyframes shiny-flash{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}
+  20%{opacity:1;transform:translate(-50%,-50%) scale(.75)}
+  40%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+  67%{opacity:0;transform:translate(-50%,-50%) scale(1.28)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)}
+}
+@keyframes shiny-halo{
+  0%,13%{opacity:0;transform:translate(-50%,-50%) scale(.18)}
+  27%{opacity:.9}
+  50%{opacity:.65;transform:translate(-50%,-50%) scale(1)}
+  78%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}
+}
+@keyframes shiny-ray{
+  0%,12%{opacity:0;transform:rotate(var(--angle)) scaleX(.08)}
+  38%{opacity:.95;transform:rotate(var(--angle)) scaleX(1)}
+  67%,100%{opacity:0;transform:rotate(var(--angle)) scaleX(1.25)}
+}
+@keyframes shiny-star{
+  0%,38%{opacity:0;transform:translate(-50%,-50%) translate(0,0) scale(.15)}
+  55%{opacity:1;transform:translate(-50%,-50%) translate(var(--x),var(--y)) scale(1)}
+  76%{opacity:1;transform:translate(-50%,-50%) translate(var(--xx),var(--yy)) scale(.8)}
+  100%{opacity:0;transform:translate(-50%,-50%) translate(var(--xx),var(--yy)) scale(.1)}
+}
+@media (prefers-reduced-motion:reduce){
+  .shiny-burst{display:none}
+}
 </style>
 
 </head>
@@ -1489,6 +1554,34 @@ function buildPalette(slot, view){
 const CONGRATS_TEXT = S.shiny.text || "";
 let congratsTimer = null;
 let typeTimer = null;
+function playShinyBurst(button){
+  const old = button.querySelector(".shiny-burst");
+  if(old) old.remove();
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const burst = document.createElement("span");
+  burst.className = "shiny-burst";
+  burst.setAttribute("aria-hidden", "true");
+  for(const angle of [-145,-76,-20,42,105,165]){
+    const ray = document.createElement("span");
+    ray.className = "shiny-ray";
+    ray.style.setProperty("--angle", angle+"deg");
+    burst.appendChild(ray);
+  }
+  const positions = [[-39,-14],[-22,-27],[12,-31],[36,-20],[44,8],[24,25],[-9,31],[-39,19]];
+  positions.forEach(([x,y], i) => {
+    const star = document.createElement("span");
+    star.className = "shiny-star";
+    star.style.setProperty("--x",x+"px");
+    star.style.setProperty("--y",y+"px");
+    star.style.setProperty("--xx",x*1.25+"px");
+    star.style.setProperty("--yy",y*1.25+"px");
+    star.style.setProperty("--size",(i%3===0?13:8)+"px");
+    burst.appendChild(star);
+  });
+  button.appendChild(burst);
+  setTimeout(() => burst.remove(), 1250);
+}
+
 function celebrate(){
   if(!S.shiny.image && !CONGRATS_TEXT) return;   // 絵も文字もないときは、何も出さない
   const box = document.getElementById("congrats");
@@ -1663,7 +1756,13 @@ function buildMonRow(slot, mon, view){
   shiny.onclick = ()=>{
     mon.shiny = !mon.shiny;
     shiny.classList.toggle("on", mon.shiny);
-    if(mon.shiny) celebrate();   // オンにしたときだけお祝いする
+    if(mon.shiny){
+      playShinyBurst(shiny);
+      celebrate();
+    }else{
+      const burst = shiny.querySelector(".shiny-burst");
+      if(burst) burst.remove();
+    }
     refresh();
   };
 
