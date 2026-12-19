@@ -797,6 +797,11 @@ button:not(:disabled):active{filter:brightness(.97)}
 .guide-list-title{background:linear-gradient(120deg,#e0f2fc,#f1f9ff)}
 .guide-row span:last-child{color:#6f9db8}
 .detail{background:#e6f4fc;border:1px solid #d6e9f5}
+
+/* Move the entire ice-candy selection highlight with the DAY swipe. */
+.day-nav.day-indicator-active button[aria-pressed="true"]{background-color:transparent;border-bottom-color:transparent}
+.day-nav button[data-page]{position:relative;z-index:1}
+.day-nav .day-swipe-indicator{bottom:auto;z-index:0;box-sizing:border-box;background:#ffffff25;border-radius:8px;border-bottom:3px solid #fff}
 </style>
 
 </head>
@@ -1333,7 +1338,7 @@ function dayIndicatorRect(day){
   const b = dayNav.querySelector('button[data-page="' + day + '"]');
   const nav = dayNav.getBoundingClientRect();
   const rect = b.getBoundingClientRect();
-  return {x:rect.left-nav.left,w:rect.width};
+  return {x:rect.left-nav.left,w:rect.width,y:rect.top-nav.top,h:rect.height};
 }
 
 function paintDayIndicator(g, progress, duration = 0){
@@ -1351,6 +1356,10 @@ function paintDayIndicator(g, progress, duration = 0){
   const b = dayIndicatorRect(g.next);
   const wrap = Math.abs(g.day-g.next)>1;
   const [first,second] = g.indicators;
+  for(const el of g.indicators){
+    el.style.top = a.y + 'px';
+    el.style.height = a.h + 'px';
+  }
   for(const el of g.indicators){
     el.style.transition = duration ? "transform "+duration+"ms ease-out,width "+duration+"ms ease-out,opacity "+duration+"ms ease-out" : "none";
   }
